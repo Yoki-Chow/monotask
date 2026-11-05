@@ -23,7 +23,7 @@
 | 通道 | 范围 | 机制 |
 |---|---|---|
 | iCloud | 苹果生态内设备 | 文件层同步（非 CloudKit API）；per-device journal（追加式 oplog）与局域网契约并存，用户开关启停 |
-| 局域网点对点 | iOS ↔ Windows / Android | HLC + 行级 LWW 无冲突同步；契约唯一权威在原仓库《跨平台同步方案 v0.3》 |
+| 局域网点对点 | iOS ↔ Windows / Android | HLC + 行级 LWW 无冲突同步；协议细节见契约文档 sync-protocol.md（待建） |
 | （无第三通道） | Windows / Android 数据仅经局域网通道获得 | 首次配对全量拉取 |
 
 **同步原则**：离线优先；幂等（重复同步不产生重复数据）；记录级合并（单位是一条事务 JSON，不是数据库文件）；留痕可回溯（本端被覆盖前存快照、全程写同步日志，绝不静默丢数据）。
@@ -51,4 +51,4 @@
 
 - iOS 端本地不建 UNIQUE 约束（CloudKit 兼容红线遗留），UUID 唯一性由代码层保证；Windows 端 SQLite 可建。
 - isDeleted 是派生只读字段（由 status = trashed 生成），status 是唯一事实源。
-- 契约细节（报文结构、四步握手、HLC 推演）的唯一权威在原仓库《跨平台同步方案 v0.3》，本文不复制。
+- 契约细节（报文结构、四步握手、HLC 推演）由 sync-protocol.md 承载（待建），本文不复制。

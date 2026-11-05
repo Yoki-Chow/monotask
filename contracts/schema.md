@@ -1,6 +1,6 @@
 # 数据契约：统一事务模型
 
-多端共享的数据模型。iOS（GRDB）与 Flutter（drift）各自实现，本文是共同权威。同步协议细节（报文、握手、HLC）在原仓库《跨平台同步方案 v0.3》，本文不复制。
+多端共享的数据模型。iOS（GRDB）与 Flutter（drift）各自实现，本文是共同权威。同步协议细节（报文、握手、HLC 推演）另立契约文档承载（sync-protocol.md，待建），本文不复制。
 
 ## 核心设计
 
@@ -78,7 +78,7 @@
 
 ## 本地表（SQLite DDL 蓝本）
 
-task_items（唯一业务实体）、tags、item_tags（join）、tombstones、sync_peers（配对设备与游标）、sync_log（合并留痕）、local_meta（KV）。完整 DDL 的唯一权威在原仓库 docs/db/schema.sql（定稿 v1.0）。
+task_items（唯一业务实体）、tags、item_tags（join）、tombstones、sync_peers（配对设备与游标）、sync_log（合并留痕）、local_meta（KV）。完整 DDL 蓝本（含全部列注释）待实现期随首个里程碑落地，以本文字段表为准。
 
 约定：时间戳 epoch 毫秒 INTEGER；布尔 0/1；主键 UUID 存 TEXT。
 

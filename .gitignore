@@ -1,0 +1,17 @@
+# Xcode
+build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+*.xcuserdatad/
+.DS_Store
+
+# SwiftPM
+.build/
+
+# WorkBuddy 本地数据
+.workbuddy/
+.trae/
+
+# monotask
+skills-lock.json
