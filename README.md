@@ -2,16 +2,13 @@
 
 GTD 个人事务管理 App（多端：iOS SwiftUI + Flutter Windows/Android）。本仓库从需求出发全新实现，需求按 Feature Map 形态书写，作为验证技能的上游与 agent 的验收依据。
 
-## 这是什么
-
-一个做到一半后完全推倒重来的仓库：只保留想清楚的产品需求（features/）与数据契约（contracts/），实现代码从零开始。开发方式采用 pstack 式工作流——验证技能 + playbook + 原则，每个功能以可观察的完成判据收口。
-
 ## 结构
 
 ```text
 mono-task-pstack/
 ├── features/          # Feature Map：每文件一个模块，需求 = 用户可观察的行为 + 完成判据
-│   ├── README.md      # 地图索引：全模块导航
+│   ├── README.md      # 地图索引：基线前置、取证约定、全量回归顺序、模块导航
+│   ├── journeys.md    # 跨模块旅程：多模块变更加跑，全量回归收尾
 │   ├── collect.md     # 收集
 │   ├── judge.md       # 判断
 │   ├── actions.md     # 行动
@@ -31,7 +28,8 @@ mono-task-pstack/
 
 ## 写法约定
 
-- **Feature Map 形态**：每个模块四要素——子功能（Sub-features）、用户路径（怎么到达）、行为语义（做什么）、完成判据（observable end state，验证技能逐条对照取证）。
+- **Feature Map 形态**：每个模块五段——子功能（Sub-features，`中文名（english-id）：一行行为描述`）、用户路径（怎么到达）、行为语义（做什么）、完成判据（observable end state，验证技能逐条对照取证）、Gotchas。入口契约见 [features/README.md](features/README.md)。
+- **跨模块旅程**：串联多模块的路径与全局不变量在 [features/journeys.md](features/journeys.md)，模块文件不重复。
 - **现状快照**：需求只写「现在是什么」，不带演变史；历史由 git 承担。
-- **平台中立**：只写交互语义。各端怎么按，实现侧的交互规格文档承载，不在 features/。
+- **仅功能语义**：只写功能行为（状态、数据、规则）。控件、动效、布局、平台入口形态等 UI 描述由各端交互文档承载，不在 features/。
 - **需求即验收**：每条完成判据必须是可截图、可断言、可复跑的。agent 声称完成时，验证技能对照本文件取证，INCONCLUSIVE 不是 PASS。

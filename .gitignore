@@ -9,9 +9,7 @@ xcuserdata/
 # SwiftPM
 .build/
 
-# WorkBuddy 本地数据
 .workbuddy/
-.trae/
 
 # monotask
 skills-lock.json

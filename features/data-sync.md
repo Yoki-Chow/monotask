@@ -4,11 +4,11 @@
 
 ## Sub-features
 
-- 本地化存储（SQLite）
-- iCloud 同步（苹果生态内）
-- 跨生态局域网点对点同步（HLC + 行级 LWW）
-- Markdown / YAML 导出格式
-- git 托管友好
+- 本地化存储（local-store）：各端本地 SQLite（iOS = GRDB，Flutter = drift），统一事务模型。
+- iCloud 同步（icloud-sync）：苹果生态内，文件层同步 + per-device journal，用户开关启停。
+- 跨生态局域网点对点同步（lan-sync）：iOS ↔ Windows / Android，HLC + 行级 LWW 无冲突同步。
+- Markdown / YAML 导出格式（markdown-export）：frontmatter 存状态、截止日、关联项目、全路径标签。
+- git 托管友好（git-friendly）：导出可放入 git 仓库版本化托管。
 
 ## 用户怎么到达
 
@@ -22,7 +22,7 @@
 
 | 通道 | 范围 | 机制 |
 |---|---|---|
-| iCloud | 苹果生态内设备 | 文件层同步（非 CloudKit API）；per-device journal（追加式 oplog）与局域网契约并存，用户开关启停 |
+| iCloud | 苹果生态内设备 | 文件层同步；per-device journal（追加式 oplog）与局域网契约并存，用户开关启停 |
 | 局域网点对点 | iOS ↔ Windows / Android | HLC + 行级 LWW 无冲突同步；协议细节见契约文档 sync-protocol.md（待建） |
 | （无第三通道） | Windows / Android 数据仅经局域网通道获得 | 首次配对全量拉取 |
 
@@ -32,11 +32,9 @@
 
 **purge 门控**：垃圾箱到期物理删除前，必须确认该记录的变更已被所有配对设备接收（hlc ≤ 各设备 lastSyncHLC）才可真删；未确认的保留或转 tombstone。
 
-**触发**：iOS 冷启动 / 回前台自动发起（局域网内且配对设备在线时）+ 手动保留；Windows 作为常驻服务端监听。自动同步静默执行，失败不打扰（状态栏小标记）。
+**触发**：iOS 冷启动 / 回前台自动发起（局域网内且配对设备在线时）+ 手动保留；Windows 作为常驻服务端监听。自动同步静默执行，失败仅以状态标记提示，不打扰。
 
 **数据格式**：Markdown 导出（YAML frontmatter 存状态、截止日、关联项目、全路径标签）为一期数据模型设计约束——存储结构先定，实现可后置；支持放入 git 仓库版本化托管。
-
-**不做**：老数据迁入（Things / OmniFocus 等）；CloudKit API 方案；服务器与账号体系。
 
 ## 完成判据
 
@@ -49,6 +47,6 @@
 
 ## Gotchas
 
-- iOS 端本地不建 UNIQUE 约束（CloudKit 兼容红线遗留），UUID 唯一性由代码层保证；Windows 端 SQLite 可建。
+- iOS 端本地不建 UNIQUE 约束，UUID 唯一性由代码层保证；Windows 端 SQLite 可建。
 - isDeleted 是派生只读字段（由 status = trashed 生成），status 是唯一事实源。
 - 契约细节（报文结构、四步握手、HLC 推演）由 sync-protocol.md 承载（待建），本文不复制。

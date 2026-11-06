@@ -4,15 +4,16 @@
 
 ## Sub-features
 
-- 项目列表
-- 项目详情：子行动管理
-- 项目标签
-- 项目降级回收件箱
-- 项目内直接新增子行动
+- 项目列表（project-list）：全部 kind = project 且 status 非 archived / trashed 的项目。
+- 项目详情（project-detail）：子行动管理，原子行动挂载（parentID 指向项目）。
+- 项目标签（project-tags）：项目可打标签、按标签筛选（GTD 情境）。
+- 项目降级回收件箱（demote-to-inbox）：toInbox 回炉——kind / status 回 inbox、脱离原挂载。
+- 项目内新增子行动（add-child-action）：项目页发起创建行动并挂载到本项目。
+- 恢复到收集（restore-to-inbox）：项目作为活跃条目同样支持 toInbox 回炉。
 
 ## 用户怎么到达
 
-底栏第二个 Tab。
+底栏第二个 Tab。项目详情从项目列表进入；降级回收件箱经项目详情页或列表项操作；新增子行动在项目页内发起。
 
 ## 行为语义
 
@@ -22,7 +23,7 @@
 
 **标签**：项目可打标签、按标签筛选（GTD 情境，见 [tags.md](tags.md)）。
 
-**降级回收件箱**（toInbox 回炉）：项目退回未判断态——kind/status 回 inbox、脱离原挂载。入口 = 项目列表长按菜单 / 项目详情页按钮。
+**降级回收件箱**（toInbox 回炉）：项目退回未判断态——kind/status 回 inbox、脱离原挂载。入口 = 项目详情页或项目列表项操作。
 
 **恢复到收集**：项目作为活跃条目同样支持 toInbox（与盒子内条目一致的回炉路径）。
 
