@@ -102,4 +102,20 @@ class AppDatabase extends _$AppDatabase {
       ]);
     return q.watch();
   }
+
+  Future<String?> metaGet(String key) async {
+    await ensureReady();
+    final row = await (select(localMeta)
+          ..where((m) => m.key.equals(key)))
+        .getSingleOrNull();
+    return row?.value;
+  }
+
+  Future<void> metaSet(String key, String value) async {
+    await ensureReady();
+    await into(localMeta).insert(
+      LocalMetaCompanion.insert(key: key, value: value),
+      mode: InsertMode.insertOrReplace,
+    );
+  }
 }
