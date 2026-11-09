@@ -28,13 +28,19 @@ class AppDatabase extends _$AppDatabase {
     : this(NativeDatabase.createInBackground(file));
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   late HlcClock hlcClock;
   late String deviceId;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        // v2：tags 补 parentID（两级分组父子边），已有库 ALTER 即达。
+        await m.addColumn(tags, tags.parentID);
+      }
+    },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
       await _ensureDeviceId();
@@ -141,6 +147,63 @@ class AppDatabase extends _$AppDatabase {
     return q.watch();
   }
 
+  /// 按标签筛选行动（tags.md filtering）：命中 = 直接挂标签 ∪ 父项目挂标签
+  /// （项目即标签的归集语义，见 DECISIONS.md 2026-11-09）。
+  /// tagIDs 为组筛选时由 TagService.filterTagIDs 展开为「组 ∪ 子标签」。
+  Stream<List<TaskItem>> watchActionsTagged(Set<String> tagIDs) {
+    final directTagged = existsQuery(
+      selectOnly(itemTags)
+        ..addColumns([itemTags.tagID])
+        ..where(
+          itemTags.itemID.equalsExp(taskItems.id) &
+              itemTags.tagID.isIn(tagIDs),
+        ),
+    );
+    final parentTagged = existsQuery(
+      selectOnly(itemTags)
+        ..addColumns([itemTags.tagID])
+        ..where(
+          itemTags.itemID.equalsExp(taskItems.parentID) &
+              itemTags.tagID.isIn(tagIDs),
+        ),
+    );
+    final q = select(taskItems)
+      ..where((t) =>
+          t.kind.equalsValue(Kind.action) &
+          t.status.equalsValue(Status.active) &
+          (directTagged | parentTagged))
+      ..orderBy([
+        (t) => OrderingTerm(
+              expression: t.scheduledAt,
+              mode: OrderingMode.asc,
+              nulls: NullsOrder.last,
+            ),
+        (t) => OrderingTerm(expression: t.updatedAt, mode: OrderingMode.desc),
+      ]);
+    return q.watch();
+  }
+
+  /// 按标签筛选项目：直接挂载（项目可挂标签，无父级展开）。
+  Stream<List<TaskItem>> watchProjectsTagged(Set<String> tagIDs) {
+    final tagged = existsQuery(
+      selectOnly(itemTags)
+        ..addColumns([itemTags.tagID])
+        ..where(
+          itemTags.itemID.equalsExp(taskItems.id) &
+              itemTags.tagID.isIn(tagIDs),
+        ),
+    );
+    final q = select(taskItems)
+      ..where((t) =>
+          t.kind.equalsValue(Kind.project) &
+          t.status.isNotIn(['archived', 'trashed']) &
+          tagged)
+      ..orderBy([
+        (t) => OrderingTerm(expression: t.updatedAt, mode: OrderingMode.desc),
+      ]);
+    return q.watch();
+  }
+
   /// 项目列表：kind = project 且 status 非 archived/trashed（projects.md）。
   Stream<List<TaskItem>> watchProjects() {
     final q = select(taskItems)
@@ -192,15 +255,43 @@ class AppDatabase extends _$AppDatabase {
     return q.watchSingleOrNull();
   }
 
-  /// 全局搜索：标题+正文，大小写不敏感，含归档、不含垃圾箱（search.md）。
-  Future<List<TaskItem>> searchItems(String query) async {
+  /// 全局搜索（search.md）：标题+正文，大小写不敏感，含归档、不含垃圾箱。
+  /// kind 过滤 + 标签过滤（直接挂载 ∪ 父项目挂载，与列表筛选语义一致）。
+  Future<List<TaskItem>> searchItems(
+    String query, {
+    Kind? kind,
+    Set<String>? tagIDs,
+  }) async {
     await ensureReady();
     final like = '%${query.toLowerCase()}%';
+    Expression<bool>? tagged;
+    if (tagIDs != null) {
+      final direct = existsQuery(
+        selectOnly(itemTags)
+          ..addColumns([itemTags.tagID])
+          ..where(
+            itemTags.itemID.equalsExp(taskItems.id) &
+                itemTags.tagID.isIn(tagIDs),
+          ),
+      );
+      final viaParent = existsQuery(
+        selectOnly(itemTags)
+          ..addColumns([itemTags.tagID])
+          ..where(
+            itemTags.itemID.equalsExp(taskItems.parentID) &
+                itemTags.tagID.isIn(tagIDs),
+          ),
+      );
+      tagged = direct | viaParent;
+    }
     final q = select(taskItems)
       ..where((t) =>
           t.status.isNotIn(['trashed']) &
-          (t.title.lower().like(like) |
-              t.note.lower().like(like)))
+          (t.title.lower().like(like) | t.note.lower().like(like)) &
+          (kind == null
+              ? const Constant(true)
+              : t.kind.equalsValue(kind)) &
+          (tagged ?? const Constant(true)))
       ..orderBy([
         (t) => OrderingTerm(expression: t.updatedAt, mode: OrderingMode.desc),
       ]);
@@ -298,6 +389,63 @@ class AppDatabase extends _$AppDatabase {
       await (delete(taskItems)..where((t) => t.id.isIn(ids))).go();
       return ids.length;
     });
+  }
+
+  // —— 标签查询（写入口在 TagService）——
+
+  Future<Tag?> tagById(String id) {
+    return (select(tags)..where((t) => t.id.equals(id))).getSingleOrNull();
+  }
+
+  Future<List<Tag>> tagsForItem(String itemID) {
+    final q = select(tags).join([
+      innerJoin(
+        itemTags,
+        itemTags.tagID.equalsExp(tags.id),
+        useColumns: false,
+      ),
+    ])
+      ..where(
+        itemTags.itemID.equals(itemID) &
+        tags.deleted.equals(false),
+      );
+    return q.map((row) => row.readTable(tags)).get();
+  }
+
+  /// 存活标签全量（一次性查询；两级分组在 UI 层组装）。
+  Future<List<Tag>> allTags() {
+    final q = select(tags)
+      ..where((t) => t.deleted.equals(false))
+      ..orderBy([
+        (t) => OrderingTerm(expression: t.isGroup, mode: OrderingMode.desc),
+        (t) => OrderingTerm(expression: t.name),
+      ]);
+    return q.get();
+  }
+
+  Stream<List<Tag>> watchTags() {
+    final q = select(tags)
+      ..where((t) => t.deleted.equals(false))
+      ..orderBy([
+        (t) => OrderingTerm(expression: t.isGroup, mode: OrderingMode.desc),
+        (t) => OrderingTerm(expression: t.name),
+      ]);
+    return q.watch();
+  }
+
+  Stream<List<Tag>> watchTagsForItem(String itemID) {
+    final q = select(tags).join([
+      innerJoin(
+        itemTags,
+        itemTags.tagID.equalsExp(tags.id),
+        useColumns: false,
+      ),
+    ])
+      ..where(
+        itemTags.itemID.equals(itemID) &
+        tags.deleted.equals(false),
+      );
+    return q.map((row) => row.readTable(tags)).watch();
   }
 
   Future<String?> metaGet(String key) async {

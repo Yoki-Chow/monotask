@@ -54,8 +54,9 @@
 | 项 | 说明 |
 |---|---|
 | tag 记录 | 独立实体；isGroup 布尔区分组与普通标签；deleted 布尔为 tombstone |
+| parentID | 子标签指向所属组（两级分组的父子边）；组自身与未分组标签为空，`#组/标签` 记法为派生显示 |
 | item_tags | join 表挂载（条目 id × 标签 id） |
-| 两级分组 | 组 → 标签；组本质是 isGroup = true 的 tag |
+| 两级分组 | 组 → 标签；组本质是 isGroup = true 的 tag；不做第三级 |
 | 适用范围 | 仅 action / project 可挂；inbox / someday / reference 不挂 |
 
 ## 状态迁移

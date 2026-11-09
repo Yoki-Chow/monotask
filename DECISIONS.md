@@ -44,3 +44,21 @@
 **未采用的候选**：Flutter 留 app/ 根只清缓存（端间混层）；Apple 代码放仓库根独立目录（与「实现统一在 app/ 下」的意图不符）。
 
 **一手来源**：本次移动提交（62 项 git mv 重命名）；验证构建 `app/flutter/build/windows/x64/runner/Release/monotask.exe`。
+
+## 2026-11-09 P3 横向支撑的三个规格留白定夺
+
+**问题**：tags.md / settings.md 三处规格留白在实现前必须定形。
+
+**决策**：
+1. 两级分组存储 = tags 表补 `parentID` 列（子标签指向组），`#组/标签` 记法是派生显示不入名。schema v1 → v2 迁移 ALTER 即达。
+2. 「项目定义为标签」（tags.md 判据 4）= 项目条目自身挂标签即成立；按标签 / 组筛选行动列表时，父项目挂该标签的子行动一并归集（组 = 挂组 ∪ 挂子标签 ∪ 挂标签项目的子行动）。
+3. 回顾提醒（settings.md review-cycle）本期只落开关与周期持久化；通知送达阻塞——Windows 通知通道未决策，且回顾模块本身 MVP 后才成型（boxes 页现为占位）。送达随回顾模块一并落地。
+
+**理由**：
+1. schema.md 的 tag 段无字段表，`#组/标签` 全路径记法（重命名组不改子标签、frontmatter 导出需派生路径）要求父子边是真实数据而非名字编码；名字编码在组重命名时要批量改写子标签并打 hlc，破坏「组也是标签」的独立性。
+2. 项目与标签之间需要形式链接「按组归集该项目下条目」才可机械成立；复用 item_tags（项目挂标签）零新增结构，不引入 tag ↔ project 新关联表。
+3. settings.md 判据 3 要求到达时间收到通知，但通知的接收端（回顾形态）尚不存在，先造通道是无消费者的复杂度；按 features/README 取证约定点名阻塞层留痕。
+
+**未采用的候选**：组名前缀编码进子标签名（组重命名需批量改写）；tag 表加 projectID 反向链接列（同一语义多一处结构）；引入 local_notifier / windows 通知插件（无消费者）。
+
+**一手来源**：分支 `feat/p3-horizontal-support`；迁移测试 `app/flutter/test/app_database_test.dart`（v1 库文件迁移到 v2）。
