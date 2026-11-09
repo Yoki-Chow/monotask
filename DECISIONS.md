@@ -37,7 +37,7 @@
 
 **问题**：app/ 目录未来还要放 Apple 侧（Swift + SwiftUI）代码，Flutter 工程直接占住 app/ 根会让两端代码混在同一层。
 
-**决策**：`app/` 是各端客户端的容器目录。Flutter（Windows / Android）整体移入 `app/flutter/`（git mv 保留历史）；Apple 侧未来落 `app/apple/`（命名待其开工时定）。取代同日早前「Flutter 落位 app/ 根」的决策，其余不变（project `monotask`、vendored sqlite3 路径随迁、生成文件 ignore 路径同步更新）。
+**决策**：`app/` 是各端客户端的容器目录。Flutter（Windows / Android）整体移入 `app/flutter/`（git mv 保留历史）；Apple 侧未来落 `app/apple/`（占位目录与 README 已建，名就此定下）。取代同日早前「Flutter 落位 app/ 根」的决策，其余不变（project `monotask`、vendored sqlite3 路径随迁、生成文件 ignore 路径同步更新）。
 
 **理由**：一端一子目录，端与端平级不混淆；移动后全量构建验证通过（`app/flutter` 下 `flutter build windows` 成功）。
 
