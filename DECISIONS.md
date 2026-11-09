@@ -20,3 +20,15 @@
 - MSVC 编译含中文的窗口标题，需在 runner 的 CMakeLists 加 `/utf-8`，否则按 GBK 误解码出乱码。
 - Noto Sans SC 四字重全量 TTF 约 40MB，正式实现考虑 fonttools 子集化或可变字体单文件。
 - 底栏五 Tab 的导航契约（判断并入收集、回顾并入沉淀、回收站唯一入口在沉淀）对壳层是行为约束：侧栏形态下这些入口成为导航分组的展开项，入口语义不变。
+
+## 2026-11-09 Flutter（Windows/Android）正式实现落位 app/，sqlite3 原生库随仓 vendored
+
+**问题**：Windows 端正式实现代码放哪、宿主测试环境的 sqlite3 原生库怎么来？
+
+**决策**：正式 Flutter 客户端位于 `app/`（project `monotask`、org `dev.monotask`、platforms windows+android）。测试与应用构建统一走 sqlite3 3.x build hook，dll vendored 在 `app/third_party/sqlite3/`（`hooks.user_defines.sqlite3.source: test-sqlite3`），hook 仍做 sha256 校验；不依赖 sqlite3_flutter_libs 插件。
+
+**理由**：本机与 CI 环境无系统 sqlite3.dll，hook 默认从 GitHub Releases 实时下载在本网络超时；vendored + 校验是唯一可复跑方案。native-assets hook 同时覆盖 `flutter test` 与 `flutter build windows`，无需双机制。
+
+**未采用的候选**：sqlite3_native_assets（与 drift 所需 sqlite3 3.x 版本冲突）；sqlite3_flutter_libs 插件（与 hook 双机制冗余）。
+
+**一手来源**：分支 `feat/windows-app-foundation`（aa50cf0 → 9b2231d）；冒烟证据 `app/test/sqlite_smoke_test.dart`。
