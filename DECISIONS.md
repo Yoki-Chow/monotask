@@ -2,6 +2,22 @@
 
 追加式决策日志，只记本仓库的新决策。演变历史由 git 承担，本文件只记「现在是什么结论、为什么」。
 
+## 2026-11-10 Apple 侧 P0+P1：XcodeGen 生成工程 + 纯 SPM core 包，写路径编译期密封
+
+**问题**：iOS 端（Swift + SwiftUI + GRDB）在无 Xcode 的 Windows 开发机上落盘、Mac 上少量命令重建验证；契约要求的「迁移单点收敛」如何在 Swift 类型层结构性成立。
+
+**决策**：
+1. 工程生成 = XcodeGen（`app/apple/project.yml` 生成 `Monotask.xcodeproj`，工程生成物全部不入库）。业务全部在纯 SPM 包 MonotaskCore（`app/apple/core`），行为测试即 core 包内 `swift test`（宿主 macOS，不依赖模拟器）；app target 只是薄壳，验证为 xcodebuild build。
+2. 写路径收敛 = 编译期密封：`dbQueue`/`hlcClock` 全 internal，app target 不依赖 GRDB（类型不可见），公共写面（capture/createItem/editFields）参数表无 kind/status，kind/status 变更唯一入口 TransitionService。
+3. 技术钉子：iOS 17、GRDB 钉 `from: "6.29.0"`（Xcode 15 即可构建）、@Observable + `.environment` 注入、读侧公共面为 ItemsFeed（AsyncSequence，密封 GRDB ValueObservation）。
+4. 与 Flutter 端语义对齐以兄弟实现实际代码为准：classify→toProjectAction 仅校验目标 kind=project（不查 status）；purgeExpiredTrash 到期判断为严格 `<`；项目回炉时子行动整批共用一次新 tick 打标。
+
+**理由**：pbxproj 是 UUID 机器格式，手写必坏；Tuist 对五 Tab 壳过重；纯 SPM 无法产出 iOS app target。XcodeGen + 本地包让 Windows 只维护纯文本、Mac 一条 `xcodegen generate` 重建。转发式单门（MonotaskStore）与 repository 层在评审中被判为无策略增益的层（pass-through），直接暴露 AppDatabase+TransitionService 两个 public 类型即可达同等密封。
+
+**未采用的候选**：单 public 门 MonotaskStore 转发层；repository 层拆分；per-screen view model；Combine Publisher 公共面；手写/提交 pbxproj；GRDB 7.x（需 Xcode 16）。
+
+**一手来源**：分支 `feat/apple-app-foundation`；Mac 重建与验证命令在 [app/apple/README.md](app/apple/README.md)。验证状态：开发机无 Swift 编译环境，本批代码未经编译与运行（INCONCLUSIVE），Mac 首验重点：GRDB `AsyncValueObservation` 迭代器是否非抛错、`StatementArguments` 数组构造器、`pragma_table_info` 参数绑定。
+
 ## 2026-11-09 Windows 全 App 壳层采用「侧栏工作台」
 
 **问题**：monotask 全 App（底栏五 Tab：行动 / 项目 / 收集 / 沉淀 / 设置）在 Windows 桌面上的壳层应该长什么样？
