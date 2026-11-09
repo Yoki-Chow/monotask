@@ -1,6 +1,6 @@
 # monotask-pstack
 
-GTD 个人事务管理 App（多端：iOS SwiftUI + Flutter Windows/Android）。本仓库从需求出发全新实现，需求按 Feature Map 形态书写，作为验证技能的上游与 agent 的验收依据。
+GTD 个人事务管理 App（多端：iOS 端用 SwiftUI，Windows / Android 端用 Flutter）。本仓库从需求出发全新实现。需求按 Feature Map 形态书写，作为验证技能的上游与 agent 的验收依据。
 
 ## 结构
 
@@ -28,8 +28,8 @@ mono-task-pstack/
 
 ## 写法约定
 
-- **Feature Map 形态**：每个模块五段——子功能（Sub-features，`中文名（english-id）：一行行为描述`）、用户路径（怎么到达）、行为语义（做什么）、完成判据（observable end state，验证技能逐条对照取证）、Gotchas。入口契约见 [features/README.md](features/README.md)。
+- **Feature Map 形态**：每个模块五段，即子功能（Sub-features，`中文名（english-id）：一行行为描述`）、用户路径（怎么到达）、行为语义（做什么）、完成判据（observable end state，验证技能逐条对照取证）、Gotchas。入口契约见 [features/README.md](features/README.md)。
 - **跨模块旅程**：串联多模块的路径与全局不变量在 [features/journeys.md](features/journeys.md)，模块文件不重复。
 - **现状快照**：需求只写「现在是什么」，不带演变史；历史由 git 承担。
 - **仅功能语义**：只写功能行为（状态、数据、规则）。控件、动效、布局、平台入口形态等 UI 描述由各端交互文档承载，不在 features/。
-- **需求即验收**：每条完成判据必须是可截图、可断言、可复跑的。agent 声称完成时，验证技能对照本文件取证，INCONCLUSIVE 不是 PASS。
+- **需求即验收**：每条完成判据必须可截图、可断言、可复跑。agent 声称完成时，验证技能对照本文件取证，INCONCLUSIVE 不是 PASS。

@@ -2,12 +2,12 @@
 
 全部功能模块的行为级地图。每文件回答四个问题：这个模块有哪些子功能、用户怎么到达、每个子功能的行为语义是什么、什么可观察的终态证明它工作。
 
-验证技能（verify skill）以此为验收清单：agent 声称完成一个功能时，对照对应文件的完成判据逐条取证；涉及多模块的变更，加跑 [journeys.md](journeys.md)。
+验证技能（verify skill）以此为验收清单。agent 声称完成一个功能时，对照对应文件的完成判据逐条取证；涉及多模块的变更，加跑 [journeys.md](journeys.md)。
 
 ## 基线前置条件
 
 - 在目标平台的最新可用构建上取证；过期构建上的截图不算证据。
-- 每条判据走真实用户路径执行，记录「做了什么动作 + 最终可观察状态」；可截图、可断言、可复跑，INCONCLUSIVE 不是 PASS。
+- 每条判据按真实用户路径执行，记录「做了什么动作 + 最终可观察状态」；可截图、可断言、可复跑，INCONCLUSIVE 不是 PASS。
 - 依赖系统环境的路径按各端准备：系统分享 / 快速入口需真机；日历镜像需系统日历授权（iOS = EventKit；Android 评估中、Windows 待定）；同步旅程需两台配对设备在同一局域网，iCloud 通道需苹果生态内设备。
 - 路径不可达时（OS 能力、平台待定、设备未配对），点名路径与阻塞层，覆盖剩下的最近真实路径；不用 mock 冒充用户路径。
 
@@ -51,18 +51,18 @@
 
 每文件使用相同的五个 H2：
 
-1. `Sub-features` —— 子功能清单，`中文名（english-id）：一行行为描述`。
-2. `用户怎么到达` —— 用户视角的入口路径。
-3. `行为语义` —— 各子功能的行为规则与边界。
-4. `完成判据` —— 可观察终态清单，验证技能逐条取证。
-5. `Gotchas` —— 易错点与反直觉约束。
+1. `Sub-features`：子功能清单，记法 `中文名（english-id）：一行行为描述`。
+2. `用户怎么到达`：用户视角的入口路径。
+3. `行为语义`：各子功能的行为规则与边界。
+4. `完成判据`：可观察终态清单，验证技能逐条取证。
+5. `Gotchas`：易错点与反直觉约束。
 
 ## 共享概念
 
-以下概念被多个模块引用，定义在 [contracts/schema.md](../contracts/schema.md)，模块文档直接使用不再重述：
+多个模块共用以下概念，定义在 [contracts/schema.md](../contracts/schema.md)，模块文档直接使用，不再重述：
 
-- **kind 六值**：inbox / project / action / someday / waiting / reference——事务的归属类别
-- **status 五值**：inbox / active / completed / archived / trashed——事务的生命周期状态
+- **kind 六值**：inbox / project / action / someday / waiting / reference，即事务的归属类别
+- **status 五值**：inbox / active / completed / archived / trashed，即事务的生命周期状态
 - **盒子**：同一实体在不同 kind × status 组合下的视图投影，不是独立容器
 - **日程**：kind = action 且 scheduledAt 非空的投影视图，不是独立实体
 - **等待**：kind = waiting，交由他人办理、等结果检验的事务
