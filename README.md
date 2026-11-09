@@ -1,6 +1,12 @@
 # monotask-pstack
 
-GTD 个人事务管理 App（多端：iOS 端用 SwiftUI，Windows / Android 端用 Flutter）。本仓库从需求出发全新实现。需求按 Feature Map 形态书写，作为验证技能的上游与 agent 的验收依据。
+GTD 个人事务管理 App（多端：苹果生态用 Swift + SwiftUI，Windows / Android 端用 Flutter）。本仓库从需求出发全新实现。需求按 Feature Map 形态书写，作为验证技能的上游与 agent 的验收依据。
+
+## 技术栈
+
+- 苹果生态：Swift + SwiftUI
+- Windows / Android：Flutter
+- 存储层：各端本地 SQLite（各端访问层与同步语义见 [features/data-sync.md](features/data-sync.md) 与 [contracts/schema.md](contracts/schema.md)）
 
 ## 结构
 
