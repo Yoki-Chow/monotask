@@ -31,4 +31,16 @@
 
 **未采用的候选**：sqlite3_native_assets（与 drift 所需 sqlite3 3.x 版本冲突）；sqlite3_flutter_libs 插件（与 hook 双机制冗余）。
 
-**一手来源**：分支 `feat/windows-app-foundation`（aa50cf0 → 9b2231d）；冒烟证据 `app/test/sqlite_smoke_test.dart`。
+**一手来源**：分支 `feat/windows-app-foundation`（aa50cf0 → 9b2231d）；冒烟证据 `app/flutter/test/sqlite_smoke_test.dart`（路径随 2026-11-09 目录整理更新）。
+
+## 2026-11-09 app/ 改为多端客户端容器：Flutter 落位 app/flutter/
+
+**问题**：app/ 目录未来还要放 Apple 侧（Swift + SwiftUI）代码，Flutter 工程直接占住 app/ 根会让两端代码混在同一层。
+
+**决策**：`app/` 是各端客户端的容器目录。Flutter（Windows / Android）整体移入 `app/flutter/`（git mv 保留历史）；Apple 侧未来落 `app/apple/`（命名待其开工时定）。取代同日早前「Flutter 落位 app/ 根」的决策，其余不变（project `monotask`、vendored sqlite3 路径随迁、生成文件 ignore 路径同步更新）。
+
+**理由**：一端一子目录，端与端平级不混淆；移动后全量构建验证通过（`app/flutter` 下 `flutter build windows` 成功）。
+
+**未采用的候选**：Flutter 留 app/ 根只清缓存（端间混层）；Apple 代码放仓库根独立目录（与「实现统一在 app/ 下」的意图不符）。
+
+**一手来源**：本次移动提交（62 项 git mv 重命名）；验证构建 `app/flutter/build/windows/x64/runner/Release/monotask.exe`。

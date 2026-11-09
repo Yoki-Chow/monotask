@@ -28,6 +28,8 @@ mono-task-pstack/
 │   └── data-sync.md   # 数据与同步
 ├── contracts/         # 多端共享契约（多消费方，readme 驱动）
 │   └── schema.md      # 数据模型与状态机
+├── app/               # 各端客户端实现
+│   └── flutter/       # Windows / Android 端（Flutter，project monotask）
 ├── DECISIONS.md       # 决策日志（追加式，只记本仓库的新决策）
 └── README.md
 ```

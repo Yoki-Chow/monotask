@@ -21,6 +21,6 @@ skills-lock.json
 .vscode/
 
 # Flutter 自动生成的插件注册物（flutter pub get 会重建，不入库）
-app/windows/flutter/generated_plugin_registrant.cc
-app/windows/flutter/generated_plugin_registrant.h
-app/windows/flutter/generated_plugins.cmake
+app/flutter/windows/flutter/generated_plugin_registrant.cc
+app/flutter/windows/flutter/generated_plugin_registrant.h
+app/flutter/windows/flutter/generated_plugins.cmake
