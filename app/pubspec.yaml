@@ -18,6 +18,15 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # of the product and file versions while build-number is used as the build suffix.
 version: 1.0.0+1
 
+# sqlite3 3.x fetches a prebuilt native library via its build hook; the default
+# GitHub download times out on this network, so point the hook at the dll
+# vendored in third_party/sqlite3 (sha256 is still verified by the hook).
+hooks:
+  user_defines:
+    sqlite3:
+      source: test-sqlite3
+      directory: third_party/sqlite3/
+
 environment:
   sdk: ^3.12.2
 
@@ -34,6 +43,10 @@ dependencies:
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
+  drift: ^2.35.4
+  path_provider: ^2.1.6
+  path: ^1.9.1
+  uuid: ^4.6.0
 
 dev_dependencies:
   flutter_test:
@@ -45,6 +58,8 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
+  drift_dev: ^2.35.3
+  build_runner: ^2.15.1
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
