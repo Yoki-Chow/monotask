@@ -65,6 +65,12 @@ class TransitionService {
         case ToAction():
           await _patch(id, kind: Value(Kind.action), status: Value(Status.active));
         case ToProjectAction(:final projectID):
+          final project = await _reload(projectID);
+          if (project.kind != Kind.project) {
+            throw StateError(
+              'classify target is not a project: $projectID (${project.kind})',
+            );
+          }
           await _patch(
             id,
             kind: Value(Kind.action),
@@ -117,9 +123,6 @@ class TransitionService {
       final item = await _reload(id);
       if (item.status != Status.active) {
         throw StateError('complete only from active, got ${item.status}');
-      }
-      if (item.kind != Kind.action && item.kind != Kind.waiting) {
-        throw StateError('complete only for action/waiting, got ${item.kind}');
       }
 
       final isRecurring = item.recurrenceDays != null;

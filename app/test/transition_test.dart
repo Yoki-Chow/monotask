@@ -184,6 +184,27 @@ void main() {
     expect(tagRows.map((r) => r.read<String>('tagID')), ['tag-1']);
   });
 
+  test('classify to project action rejects non-project target', () async {
+    final notAProject = await seedItem(id: 'plain-1', kind: Kind.action, status: Status.active);
+    final item = await seedItem(id: 'inbox-1');
+
+    await expectLater(
+      tx.classify(item.id, ToProjectAction(notAProject.id)),
+      throwsA(isA<StateError>()),
+    );
+    expect((await db.taskItemById(item.id))!.status, Status.inbox,
+        reason: '迁移应整体失败，收件箱条目不变');
+  });
+
+  test('complete accepts projects (archive.md 归档内容含项目)', () async {
+    final project = await seedItem(id: 'p-1', kind: Kind.project, status: Status.active);
+
+    final result = await tx.complete(project.id);
+
+    expect(result.status, Status.completed);
+    expect(result.kind, Kind.project);
+  });
+
   test('archive only from completed; restore round-trips kind and parentID', () async {
     await seedItem(id: 'proj-1', kind: Kind.project, status: Status.active);
     final item = await seedItem(
