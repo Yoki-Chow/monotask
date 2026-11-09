@@ -19,7 +19,7 @@
 
 ## 行为语义
 
-**列表**：纯列表，显示标题与描述
+**列表**：纯列表，显示标题与描述。
 
 **等待中**：行动页内切换「行动 / 等待中」，展示 kind = waiting 的事务（交由他人办理、等结果检验），不设独立页面。
 
@@ -27,7 +27,7 @@
 
 **日历镜像**：app 为唯一真相源，带时间的行动按需写入系统日历专用日历，单向。平台能力：iOS = EventKit，Android 评估中，Windows 待定。
 
-**周期循环**：设为循环时 scheduledAt 必填（首个到期日，循环锚定日程）；到期完成时派生新实例——新 UUID，复制 title / note / tagIds / parentID / estimatedMinutes / recurrenceDays，新实例 scheduledAt = 旧实例完成时刻 + N 天；旧实例完成即归档（直达 archived，不停留已完成，不受归档方式设置影响）；到期未完成静默顺延（完成时才派生）；派生入口 = 编辑详情页「循环天数」，判断卡片不提供；两端实现一致（契约字段 recurrenceDays）。
+**周期循环**：设为循环时 scheduledAt 必填（首个到期日，循环锚定日程）；到期完成时派生新实例，新 UUID，复制 title / note / tagIds / parentID / estimatedMinutes / recurrenceDays，新实例 scheduledAt = 旧实例完成时刻 + N 天；旧实例完成即归档（直达 archived，不停留已完成，不受归档方式设置影响）；到期未完成静默顺延（完成时才派生）；派生入口 = 编辑详情页「循环天数」，判断卡片不提供；两端实现一致（契约字段 recurrenceDays）。
 
 **标签筛选**：按标签（GTD 情境）筛选出子行动清单。
 
