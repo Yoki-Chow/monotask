@@ -13,3 +13,14 @@ xcuserdata/
 
 # monotask
 skills-lock.json
+
+# pstack decision log (local by default, per show-me-your-work)
+.audit/
+
+# 个人编辑器配置
+.vscode/
+
+# Flutter 自动生成的插件注册物（flutter pub get 会重建，不入库）
+app/windows/flutter/generated_plugin_registrant.cc
+app/windows/flutter/generated_plugin_registrant.h
+app/windows/flutter/generated_plugins.cmake
