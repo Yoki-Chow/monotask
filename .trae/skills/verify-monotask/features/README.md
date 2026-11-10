@@ -24,13 +24,13 @@
 
 | 页面 | 句柄（Key） |
 |---|---|
-| 壳/导航 | `nav-item-0..4` |
-| 收集 | `openJudge`、`openCapture`、`titleField`、`noteField`、`continuousSwitch`、`collapseCapture`、`submitCapture`、`inboxList`、`inbox-item-<id>` |
-| 判断 | `judgeCard`、`judgeToAction`、`judgePickProject`、`judgeProjectOption-<projectId>`、`judgeToWaiting`、`judgeToSomeday`、`judgeToTrash`、`judgeSkip`、`judgeUndo`、`judgeExit` |
-| 行动 | `actionList`、`waitingList`、`globalSearch`、`searchResults`、`completeDot`（列表内重复，用 `.first`） |
-| 项目 | `newProject`、`promptInput`、`promptConfirm`、`projectList`、`projectChildren`、`newChildInput`、`addChild`、`demoteProject`、`backToProjects` |
-| 沉淀 | `boxSomeday`、`boxReference`、`boxArchive`、`boxTrash`、`boxReview`、`boxStats`、`backToBoxes`、`somedayList`、`referenceList`、`archiveList`、`trashList`、`emptyTrash`、`detailDelete` |
-| 设置 | `choice-themeMode-dark`（及同前缀其他选项） |
+| 壳/导航 | `nav-item-0..4`、条目行 `tile-<id>`（ItemTile 通用） |
+| 收集 | `openJudge`、`openCapture`、`titleField`、`noteField`、`continuousSwitch`、`collapseCapture`、`submitCapture`、`inboxSearch`、`inboxList`、`inbox-item-<id>` |
+| 判断 | `judgeCard`、`judgeToAction`、`judgePickProject`、`judgeProjectOption-<projectId>`、`judgeToWaiting`、`judgeToSomeday`、`judgeToTrash`、`judgeTagsToggle`、`judgeSkip`、`judgeUndo`、`judgeExit`；标签选择器 `tagPickerSearch`、`tagOption-<tagId>`、`pickedTag-<tagId>`、`tagPickerConfirm` |
+| 行动 | `actionList`、`waitingList`、`globalSearch`、`searchResults`、`completeDot`（列表内重复，用 `.first`）；筛选条 `tagFilter-<tagId>`、`searchTag-<tagId>`、类型 chips `searchKind-all|inbox|action|project|someday|waiting|reference`（TagFilterRow 无标签时整体不渲染，类型行仅搜索态渲染） |
+| 项目 | `newProject`、`promptInput`、`promptConfirm`、`projectList`（空态无此 Key）、`project-card-<id>`、`projectChildren`（空态无此 Key）、`newChildInput`、`addChild`、`demoteProject`、`backToProjects`、`projTagFilter-<tagId>` |
+| 沉淀 | `boxSomeday`、`boxReference`、`boxArchive`、`boxTrash`、`boxReview`、`boxStats`、`backToBoxes`、`somedayList`、`referenceList`、`archiveList`、`archiveSearch`、`trashList`、`emptyTrash`、`detailDelete` |
+| 设置/搜索/标签 | 尚未单独建图，驱动键：`settingsScroll`、`choice-<key>-<value>`、`settings-<metaKey>`、`newTagGroup`、`newTag`、`tagRow-<id>`、`addChildTag-<id>`、`renameTag-<id>`、`deleteTag-<id>`、`pickExportDir`、`exportNow`、`exportDoneOk`（既有覆盖见 `test/full_ui_test.dart` 设置/搜索/标签用例） |
 
 ## Proof and skip reporting
 

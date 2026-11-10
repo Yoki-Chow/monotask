@@ -20,12 +20,14 @@ Preconditions: 内存库，pump 起 App 后 nav-item-1。
 
 - **新建项目。** 点 `newProject`，`pump(300ms)`；`enterText(promptInput, '装修')`；点 `promptConfirm`，`pump(400ms)`。可观察：`projectList` 中 `find.text('装修')` 命中。
 - **进入项目。** 点项目标题，`pump(100ms)`。可观察：`projectChildren` 出现。
-- **挂子行动。** `enterText(newChildInput, '量尺寸')` → 点 `addChild`。可观察：`find.text('量尺寸')` 命中；DB 侧 `(await db.watchChildren(project.id).first).single` 的 parentID == project.id。
-- **降级回炉。** 点 `demoteProject`。可观察：回 `projectList`；`db.taskItemById(child.id)` 的 parentID 为 null；`(await db.watchInbox().first)` 含项目标题（项目 kind 回 inbox）。
+- **挂子行动。** `enterText(newChildInput, '量尺寸')` → 点 `addChild`。可观察：`find.text('量尺寸')` 命中；DB 侧 `db.taskItemById(child.id)` 的 parentID == project.id（一次性查询）。
+- **降级回炉。** 点 `demoteProject`。可观察：回到项目列表（若为唯一项目则空态只有「还没有项目」文案，`projectList` Key 不存在）；`db.taskItemById(child.id)` 的 parentID 为 null；项目标题出现在收件箱（kind/status 回 inbox）。
 
 ## Gotchas
 
 - prompt 是动画层：`newProject` 后 `pump(300ms)`、确认后 `pump(400ms)`，拍数不足会假失败。
+- 空态无 Key：`projectList`（无项目）与 `projectChildren`（无子行动）只在非空时存在，空态断言用「还没有项目」/「还没有子行动」文案。
+- 点项目进入详情优先用 `project-card-<id>`（整卡可点）；有标签时列表上方出现 `projTagFilter-*` 筛选条。
 - 子行动挂载的判据在 DB 侧（parentID），列表命中只是可见性副证——两层都要断言。
 - 降级语义是「项目变成收件箱一条 + 子行动脱离」，不是删除：项目标题应出现在收件箱。
 - 判断卡组的项目归类（`judgePickProject`）产生的也是子行动，归属 judge.md 驱动配方。

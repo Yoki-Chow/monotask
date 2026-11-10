@@ -9,6 +9,7 @@
 - `complete-autoarchive` 完成点（`completeDot`，重复句柄用 `.first`）：完成即出列；`archiveMode != 'manual'` 时直达归档。
 - `restore` 归档页「恢复」按钮：回原 kind 的 active（见 boxes.md 归档段）。
 - `search-entry` 全局搜索入口在本页头部（`globalSearch`，语义属 search，建图前用 full_ui_test 搜索用例覆盖）。
+- `search-filters` 搜索态筛选：输入查询后出现类型 chips `searchKind-all|inbox|action|project|someday|waiting|reference` 与标签条 `searchTag-<tagId>`；非搜索态列表上方有 `tagFilter-<tagId>`（TagFilterRow 无标签时整体不渲染）。
 
 ## How to get to it (user POV)
 
@@ -23,6 +24,7 @@ Preconditions: 内存库。独立行动用 `db.createItem(kind: Kind.action, tit
 - **自动归档。** 上一步后去沉淀页点 `boxArchive`。可观察：归档列表出现该标题（默认 archiveMode=auto，completed → archived）。
 - **恢复原路。** 点归档项的 `find.text('恢复')`。可观察：归档消失；回行动页标题重现；`db.taskItemById(id)` 的 status == active、kind 仍 action。
 - **等待分段。** 造一条 waiting 项，nav-item-0 后点 `find.text('等待中')`。可观察：`waitingList` 中命中标题，条目无 `completeDot`（等待不可完成，只可详情删除/回炉）。
+- **类型与标签筛选。** `globalSearch` 输入关键词 → `searchResults` 出现 → 逐个点 `searchKind-*`（selected chip 是空操作，点其余切换）→ 点 `searchTag-all`；清空查询退出搜索态后点 `tagFilter-<tagId>`（需已有标签）再点 `tagFilter-all` 还原。
 
 ## Gotchas
 

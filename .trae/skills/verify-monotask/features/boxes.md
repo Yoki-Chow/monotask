@@ -6,7 +6,7 @@
 
 - `summary-cards` 四张汇总卡 `boxSomeday` / `boxReference` / `boxArchive` / `boxTrash`，实时计数（`n 条`）。
 - `box-lists` `somedayList` / `referenceList`，someday 项有「升级为行动」。
-- `archive-view` `archiveList` 按 updatedAt 月份分组，每项「恢复」回原盒。
+- `archive-view` `archiveList` 按 updatedAt 月份分组，每项「恢复」回原盒；`archiveSearch` 局部检索（标题+正文，大小写不敏感）。
 - `trash-view` `trashList`（全局唯一回收站入口），每项「恢复」回收件箱（回炉），`emptyTrash` 清空。
 - `detail-delete` 详情页 `detailDelete`（删除路径二）。
 - `review-stats-entry` `boxReview` / `boxStats` 占位入口（内容形态 MVP 后制定，只验可达与占位文案）。
@@ -22,8 +22,8 @@ Preconditions: 内存库；someday/trash 项用 `db.createItem(kind: Kind.someda
 - **汇总计数。** pump 起 nav-item-3。可观察：`boxSomeday` 卡内文本 `1 条`（按实际造数断言）。
 - **进 someday 盒。** 点 `boxSomeday`。可观察：`somedayList` 命中标题；点「升级为行动」后该条进 `actionList` 且 kind == action。
 - **归档分组与恢复。** 点 `boxArchive`。可观察：`archiveList` 出现月份分组标题（`monthLabel(updatedAt)`）；点「恢复」后条目回原盒（见 actions.md restore 步）。
-- **回收站恢复（回炉）。** 点 `boxTrash`。可观察：`trashList` 命中；点「恢复」后条目消失并出现在收件箱（`(await db.watchInbox().first)` 命中，kind/status 回 inbox）。
-- **清空回收站。** 点 `emptyTrash`，`pump`。可观察：`trashList` findsNothing 或空态文案；DB 侧 `watchTrashed().first` 为空（`purgeAllTrashed`）。
+- **回收站恢复（回炉）。** 点 `boxTrash`。可观察：`trashList` 命中；点「恢复」后条目消失并出现在收件箱（`db.searchItems('<标题>')` 命中，kind/status 回 inbox，一次性查询）。
+- **清空回收站。** 点 `emptyTrash`，`pump`。可观察：`trashList` findsNothing 或空态文案；DB 侧被清条目 `db.taskItemById(id)` 为 null（物理删除，一次性查询）。
 - **详情删除（删除路径二）。** 盒列表点条目标题开右栏详情 → 点 `detailDelete`，`pump(200ms)`。可观察：条目从当前盒消失、`boxTrash` 中出现。
 - **占位入口。** 点 `boxReview` / `boxStats`。可观察：占位卡片文案出现（「回顾的具体形态…」/「统计为占位入口…」），`backToBoxes` 可返回。
 
@@ -33,3 +33,5 @@ Preconditions: 内存库；someday/trash 项用 `db.createItem(kind: Kind.someda
 - 回收站「恢复」语义 = 回炉收件箱（重新判断），归档「恢复」= 回原盒 active：两处按钮同文案不同语义，断言别搞混。
 - 归档分组键是 updatedAt 的月份标签，不是完成时间；造跨月数据要回写 updatedAt（seed.dart 有先例）。
 - 启动时 `purgeExpiredTrash(trashCycleDays)` 会清过期项：涉及回收站的 live exe 截图注意默认 30 天周期。
+- **B1（产品缺陷，2026-11-10 审计在案）**：归档检索无匹配时整页被空态替换，搜索框随之消失且过滤词粘滞在页面 State（返回沉淀重进不复位，唯一复位是切走导航页）——驱动检索用例结束务必切导航复位，别在检索态里继续找 archiveSearch。
+- **B2（产品缺陷，在案）**：`emptyTrash` 无确认弹窗，一键物理清空全部回收站——只在内存库驱动，live exe 严禁点击。

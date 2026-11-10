@@ -21,9 +21,9 @@ Preconditions: 全新内存库；`pumpWidget(MonotaskApp(db, themeMode))`；默�
 
 - **开面板。** 点 `openCapture`，`pump`。可观察：`submitCapture` 出现。
 - **标题必填（判据2）。** `enterText(titleField, '  ')` + `enterText(noteField, '只有描述')`，取 `tester.widget<ShadButton>(find.byKey(Key('submitCapture')))`，断言 `onPressed == null`。
-- **提交并落列表（判据1+5）。** `enterText(titleField, '买牛奶')`、`enterText(noteField, '下班顺路')`、点 `submitCapture`、`pump(100ms)`。可观察：面板收起（`submitCapture` findsNothing）、`find.text('买牛奶')` 与 `find.text('下班顺路')` 各一；DB 侧 `(await db.watchInbox().first).single` 的 kind/status 均 inbox。
+- **提交并落列表（判据1+5）。** `enterText(titleField, '买牛奶')`、`enterText(noteField, '下班顺路')`、点 `submitCapture`、`pump(100ms)`。可观察：面板收起（`submitCapture` findsNothing）、`find.text('买牛奶')` 与 `find.text('下班顺路')` 各一；DB 侧 `db.searchItems('买牛奶')`（一次性查询）命中的条目 kind/status 均 inbox。
 - **草稿保留（判据3）。** 填 `草稿标题/草稿描述` → 点 `collapseCapture` → 再点 `openCapture`。可观察：从 `tester.widget<ShadInput>(find.byKey(Key('titleField')))` 取 `controller!.text` 断言草稿仍在。
-- **连续收集（判据4）。** 点 `continuousSwitch` → 提交一条 → `pump(100ms)` ×2。可观察：面板不收起、titleField 文本为空、可再提交第二条且两条都在列表。
+- **连续收集（判据4）。** 点 `continuousSwitch` → 提交一条 → settle 两拍（`pump(100ms)` + `pump()`，必要时再一拍）。可观察：面板不收起、titleField 文本为空、可再提交第二条且两条都在列表。
 - **开关持久化。** 切开关后重新 `pumpWidget(MonotaskApp(db, ...))`（同库）再开面板，断言 `ShadSwitch.value`；DB 侧 `db.metaGet('continuousCapture')` 为 `'1'`/`'0'`。
 - **判断门。** 空收件箱时取 `tester.widget<ShadButton>(find.byKey(Key('openJudge')))` 断言 `onPressed == null`；收集一条后恢复可用。
 

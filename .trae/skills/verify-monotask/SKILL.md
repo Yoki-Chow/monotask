@@ -50,12 +50,14 @@ Stop-Process -Id $p.Id
 ```powershell
 flutter --version                      # 预期 3.44.x / Dart 3.12.x
 Test-Path .\third_party\sqlite3\sqlite3.x64.windows.dll   # 必须为 True（vendored 原生库）
-flutter analyze            # 预期 0 error / 0 warning；基线已知的 3 条 info（use_super_parameters、depend_on_referenced_packages、deprecated_member_use，见 sqlite_smoke_test 与 app_database）不算阻塞，出现新条目才算问题
+flutter analyze            # 预期 0 error / 0 warning；基线已知的 2 条 info（use_super_parameters、deprecated_member_use，见 app_database 与 sqlite_smoke_test）不算阻塞，出现新条目才算问题
 flutter test test\sqlite_smoke_test.dart   # 证明原生 sqlite3 hook + drift 链路可用
 # live exe 新鲜度（截图证据的前提，features/README.md：过期构建不算证据）：
-Get-Item build\windows\x64\runner\Release\monotask.exe | Select-Object LastWriteTime
+# monotask.exe 只是原生壳（极少重链，mtime 由拷贝语义保留旧值），不可作判据；
+# 真正随 Dart 代码重链的是 data\app.so：
+Get-Item build\windows\x64\runner\Release\data\app.so | Select-Object LastWriteTime
 Get-ChildItem lib -Recurse -File | Sort-Object LastWriteTime -Desc | Select-Object -First 1
-# exe 的 LastWriteTime 必须 >= lib/ 下最新文件的 LastWriteTime，否则先重建
+# app.so 的 LastWriteTime 必须 >= lib/ 下最新文件的 LastWriteTime，否则先重建
 ```
 
 四项全过才值得继续驱动；`sqlite3.x64.windows.dll` 缺失时 `flutter test` 会直接失败（不是环境噪声）。
