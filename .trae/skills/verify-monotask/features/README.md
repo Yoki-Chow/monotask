@@ -26,7 +26,7 @@
 |---|---|
 | 壳/导航 | `nav-item-0..4` |
 | 收集 | `openJudge`、`openCapture`、`titleField`、`noteField`、`continuousSwitch`、`collapseCapture`、`submitCapture`、`inboxList`、`inbox-item-<id>` |
-| 判断 | `judgeCard`、`judgeToAction`、`judgePickProject`、`judgeProjectOption-<projectId>`、`judgeToWaiting`、`judgeToSomeday`、`judgeToTrash`、`judgeSkip`、`judgeUndo`、`judgeExit` |
+| 判断 | `judgeCard`、`judgeToAction`、`judgePickProject`、`judgeProjectOption-<projectId>`、`judgeNewProject`、`judgeToWaiting`、`judgeToSomeday`、`judgeToTrash`、`judgeEdit`、`judgeTitleField`、`judgeNoteField`、`judgeEditSave`、`judgeEditCancel`、`choice-judgeMode-normal`、`choice-judgeMode-guide`、`guideQ1Action`、`guideQ1NoAction`、`guideQ1bSomeday`、`guideQ1bReference`、`guideQ1bTrash`、`guideQ2Multi`、`guideQ2Single`、`guideQ3Now`、`guideQ3Delay`、`guideQ3Delegate`、`guideBack`、`guideExecTimer`、`guideExecProject-<projectId>`、`guideExecDone`、`guideDelayToday`、`guideDelayTomorrow`、`guideDelayDayAfter`、`guideDelayClearDate`、`guideDelayProject-<projectId>`、`guideDelayNewProject`、`guideDelayDone`、`judgeSkip`、`judgeUndo`、`judgeExit` |
 | 行动 | `actionList`、`waitingList`、`globalSearch`、`searchResults`、`completeDot`（列表内重复，用 `.first`） |
 | 项目 | `newProject`、`promptInput`、`promptConfirm`、`projectList`、`projectChildren`、`newChildInput`、`addChild`、`demoteProject`、`backToProjects` |
 | 沉淀 | `boxSomeday`、`boxReference`、`boxArchive`、`boxTrash`、`boxReview`、`boxStats`、`backToBoxes`、`somedayList`、`referenceList`、`archiveList`、`trashList`、`emptyTrash`、`detailDelete` |
@@ -45,7 +45,7 @@
 ## Features
 
 - [collect.md](collect.md) 收集面板、草稿保留、连续收集、收件箱列表（judge 入口的前置）。
-- [judge.md](judge.md) 判断卡组：五选归类、跳过、撤回、队列快照、删除路径一。
+- [judge.md](judge.md) 判断卡组：五选归类、卡片编辑、新建项目、引导模式问题链、执行页/延迟页、跳过、撤回、队列快照、删除路径一。
 - [actions.md](actions.md) 行动列表与等待分段、完成即自动归档、恢复回原盒。
 - [boxes.md](boxes.md) 沉淀盒子、归档月份分组、全局唯一回收站、详情删除路径二。
 - [projects.md](projects.md) 项目新建、子行动挂载、降级回炉。
