@@ -12,6 +12,7 @@
 ## Driving conventions
 
 - 句柄一律用稳定 `Key`（下表），不点文案坐标；列表内重复句柄加 `.first`。分段切换（行动/等待中）与恢复按钮等少数控件没有 Key，按文案 `find.text('等待中')` 定位——文案即契约的一部分，改文案必须同步本地图。
+- 条目详情是右侧 ShadSheet（`app_shell.dart`），不是常驻右栏：点击条目开 Sheet，用 `shad_sheet_close_icon` 关闭。断言「条目消失」要限定列表范围（`find.descendant(of: find.byKey(Key('<list>')), ...)`）——详情 Sheet 会继续显示该条标题，全局 findsNothing 必假失败。
 - tap 后 `pump(100ms)`；流驱动视图（切分段 / 进盒子 / 开详情）在断言前 `pump(100ms)` + `pump()` 两拍（首帧 data 为 null 渲染成空态）；删除、新建项目 prompt 等动画路径 `pump(300–400ms)`。
 - **DB 侧断言只用一次性查询**（`db.taskItemById(id)` / `db.searchItems('关键词')`）。禁止 `await db.watchX().first`——取消订阅后任何 pump 永久卡死（实测教训）。
 - 测试收尾先 `pump(1 天)` 推过 drift stream 缓存 grace-period，再 `await db.close()`；范本 `test/full_ui_test.dart` 的 `closeDb()`。
@@ -24,13 +25,13 @@
 
 | 页面 | 句柄（Key） |
 |---|---|
-| 壳/导航 | `nav-item-0..4` |
-| 收集 | `openJudge`、`openCapture`、`titleField`、`noteField`、`continuousSwitch`、`collapseCapture`、`submitCapture`、`inboxList`、`inbox-item-<id>` |
-| 判断 | `judgeCard`、`judgeToAction`、`judgePickProject`、`judgeProjectOption-<projectId>`、`judgeNewProject`、`judgeToWaiting`、`judgeToSomeday`、`judgeToTrash`、`judgeEdit`、`judgeTitleField`、`judgeNoteField`、`judgeEditSave`、`judgeEditCancel`、`choice-judgeMode-normal`、`choice-judgeMode-guide`、`guideQ1Action`、`guideQ1NoAction`、`guideQ1bSomeday`、`guideQ1bReference`、`guideQ1bTrash`、`guideQ2Multi`、`guideQ2Single`、`guideQ3Now`、`guideQ3Delay`、`guideQ3Delegate`、`guideBack`、`guideExecTimer`、`guideExecProject-<projectId>`、`guideExecDone`、`guideDelayToday`、`guideDelayTomorrow`、`guideDelayDayAfter`、`guideDelayClearDate`、`guideDelayProject-<projectId>`、`guideDelayNewProject`、`guideDelayDone`、`judgeSkip`、`judgeUndo`、`judgeExit` |
-| 行动 | `actionList`、`waitingList`、`globalSearch`、`searchResults`、`completeDot`（列表内重复，用 `.first`） |
-| 项目 | `newProject`、`promptInput`、`promptConfirm`、`projectList`、`projectChildren`、`newChildInput`、`addChild`、`demoteProject`、`backToProjects` |
-| 沉淀 | `boxSomeday`、`boxReference`、`boxArchive`、`boxTrash`、`boxReview`、`boxStats`、`backToBoxes`、`somedayList`、`referenceList`、`archiveList`、`trashList`、`emptyTrash`、`detailDelete` |
-| 设置 | `choice-themeMode-dark`（及同前缀其他选项） |
+| 壳/导航 | `nav-item-0..4`（左 collapsible 侧栏，同序：行动/项目/收集/沉淀/设置；默认落点收集）；详情 Sheet 关闭 `shad_sheet_close_icon`。⚠️ 侧栏折叠开关与自绘标题栏窗口控制按钮**没有稳定 Key**（UI 打磨 272cd74 引入，harness 无法驱动；真实点击校验走坐标，见 SKILL.md 环境事实） |
+| 收集 | `openJudge`、`openCapture`、`titleField`、`noteField`、`continuousSwitch`、`collapseCapture`、`submitCapture`、`inboxList`、`inbox-item-<id>`、局部搜索 `inboxSearch` |
+| 判断 | `judgeCard`、`judgeToAction`、`judgePickProject`、`judgeProjectOption-<projectId>`、`judgeNewProject`、`judgeToWaiting`、`judgeToSomeday`、`judgeToTrash`、`judgeEdit`、`judgeTitleField`、`judgeNoteField`、`judgeEditSave`、`judgeEditCancel`、`choice-judgeMode-normal`、`choice-judgeMode-guide`、`guideQ1Action`、`guideQ1NoAction`、`guideQ1bSomeday`、`guideQ1bReference`、`guideQ1bTrash`、`guideQ2Multi`、`guideQ2Single`、`guideQ3Now`、`guideQ3Delay`、`guideQ3Delegate`、`guideBack`、`guideExecTimer`、`guideExecProject-<projectId>`、`guideExecDone`、`guideDelayToday`、`guideDelayTomorrow`、`guideDelayDayAfter`、`guideDelayClearDate`、`guideDelayProject-<projectId>`、`guideDelayNewProject`、`guideDelayDone`、`judgeSkip`、`judgeUndo`、`judgeExit`、卡片标签 `judgeTagsToggle`（仅行动/项目归类落 tagIds） |
+| 行动 | `actionList`、`waitingList`、`globalSearch`、`searchResults`、`completeDot`（列表内重复，用 `.first`）、标签筛选 `tagFilter-<id>`、搜索类型 chip `searchKind-<kind>` |
+| 项目 | `newProject`、`promptInput`、`promptConfirm`、`projectList`、`projectChildren`、`newChildInput`、`addChild`、`demoteProject`、`backToProjects`、项目卡 `project-card-<id>` |
+| 沉淀 | `boxSomeday`、`boxReference`、`boxArchive`、`boxTrash`、`boxReview`、`boxStats`、`backToBoxes`、`somedayList`、`referenceList`、`archiveList`、`trashList`、`emptyTrash`、`detailDelete`、归档搜索 `archiveSearch` |
+| 设置 | `choice-themeMode-dark`（及同前缀其他选项）、`settingsScroll`、`settings-*`、`export*` |
 
 ## Proof and skip reporting
 
@@ -50,4 +51,4 @@
 - [boxes.md](boxes.md) 沉淀盒子、归档月份分组、全局唯一回收站、详情删除路径二。
 - [projects.md](projects.md) 项目新建、子行动挂载、降级回炉。
 
-尚未建图（有部分既有测试覆盖，地图随实现补齐）：设置（`test/full_ui_test.dart` 主题用例）、全局搜索（同上搜索用例）、标签、回顾、数据与同步。全量回归顺序按上游 [features/README.md](../../../../features/README.md)「模块导航」，收尾跑上游 journeys。
+尚未建图（有部分既有测试覆盖，地图随实现补齐）：设置页细项（`choice-themeMode-*` / `settingsScroll` / `settings-*` / `export*` 已入句柄表，行为判据未逐条建图）、全局搜索细节（类型 chip `searchKind-<kind>` + 标签筛选，full_ui_test 搜索用例覆盖主路径）、标签（`tagPicker*` / `tagFilter-*` / `detailTags` / `judgeTagsToggle` 已存在）、回顾、数据与同步。全量回归顺序按上游 [features/README.md](../../../../features/README.md)「模块导航」，收尾跑上游 journeys。

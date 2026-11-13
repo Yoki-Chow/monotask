@@ -7,7 +7,8 @@
 - `capture-panel` 打开/收起面板，标题必填、描述可选多行。
 - `draft-keep` 收起再打开，未提交草稿仍在。
 - `continuous-capture` 开关（默认关）控制提交后收起或继续录入，选择持久化。
-- `inbox-list` 收件箱列表，新收集在前，点击条目开详情。
+- `inbox-list` 收件箱列表，新收集在前，点击条目开右侧详情 Sheet（`shad_sheet_close_icon` 关闭）。
+- `inbox-search` 局部搜索（`inboxSearch`，`matchesQuery` 过滤当前收件箱列表）。
 - `judge-gate` 收件箱为空时判断入口禁用（judge.md 的前置）。
 
 ## How to get to it (user POV)
