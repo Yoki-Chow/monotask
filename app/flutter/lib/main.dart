@@ -5,6 +5,7 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
+import 'package:window_manager/window_manager.dart';
 
 import 'db/app_database.dart';
 import 'db/seed.dart';
@@ -26,6 +27,21 @@ Future<void> main(List<String> args) async {
   // 当前稳定版引擎的 accessibility bridge 未激活时 UIA 树仍为空）。
   if (args.contains('--a11y')) {
     SemanticsBinding.instance.ensureSemantics();
+  }
+  // Windows：隐藏原生标题栏（自绘控制按钮见 app_shell），设最小尺寸防布局挤碎。
+  // 其他平台（Android 原型）无窗口概念，跳过。
+  // 注意：只设选项，不在这里 show()——窗口显示交给 runner 的首帧回调
+  // （flutter_window.cpp SetNextFrameCallback），提前 show 会拿到白屏窗口。
+  if (Platform.isWindows) {
+    await windowManager.ensureInitialized();
+    await windowManager.waitUntilReadyToShow(
+      const WindowOptions(
+        size: Size(1280, 720),
+        minimumSize: Size(900, 600),
+        title: 'monotask',
+        titleBarStyle: TitleBarStyle.hidden,
+      ),
+    );
   }
   final dir = await getApplicationSupportDirectory();
   final db = AppDatabase.file(

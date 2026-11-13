@@ -7,6 +7,7 @@
 - `deck-open` 判断入口（收集页 `openJudge`），空收件箱禁用。
 - `classify-five` 五选归类：`judgeToAction` / `judgePickProject`→`judgeProjectOption-<projectId>` 或 `judgeNewProject`（即点即过卡）/ `judgeToWaiting` / `judgeToSomeday` / `judgeToTrash`（删除路径一）。
 - `card-editing` 卡片编辑：`judgeEdit` → `judgeTitleField` / `judgeNoteField` → `judgeEditSave`（空标题禁用）/ `judgeEditCancel`；保存即写库并回写快照。
+- `card-tags` 卡片打标签：`judgeTagsToggle` 开标签选择器；仅归类为行动/项目时 tagIds 落库，其余去向丢弃。
 - `guide-mode` 模式切换：`choice-judgeMode-normal` / `choice-judgeMode-guide`，进入默认普通、切换即时生效、不跨会话保留。
 - `guide-chain` 问题链：Q1 `guideQ1Action`/`guideQ1NoAction` → Q1b `guideQ1bSomeday`/`guideQ1bReference`/`guideQ1bTrash`；Q2 `guideQ2Multi`（= 新建项目）/`guideQ2Single`；Q3 `guideQ3Now`/`guideQ3Delay`/`guideQ3Delegate`（= 等待）。
 - `guide-exec` 执行页：`guideExecTimer`（02:00 → 时间到）、`guideExecProject-<projectId>`（可再点取消，不能新建）、`guideExecDone`。
@@ -51,3 +52,4 @@ Preconditions: 内存库收集 ≥3 条（`db.captureInboxItem`），pump 起 Ap
 - 引导/延迟页「新建项目/新建为项目」即点即提交，无确认弹窗；项目不带日程，日期被忽略。
 - `searchItems` 不含垃圾箱条目；盒子巡览进二级视图后入口行不在树里，走 `backToBoxes` 返回。
 - 侧栏收集徽标 = `watchInbox` 实时计数，可作跨页副证。
+- 上游判据 3（归属互斥：已挂项目的卡仍可选未来可能会/垃圾箱）与判据 6（LIFO/FIFO 切换持久化，源码仅 LIFO 快照）**源码未实现**，验证时按未实现点名跳过，不追判据；设置页 `reliefExit`（减压出口）是死开关——collect_page 从不读取，点了没有行为（产品差距，报告里点名）。
