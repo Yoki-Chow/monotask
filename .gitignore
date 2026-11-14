@@ -20,6 +20,9 @@ skills-lock.json
 # 个人编辑器配置
 .vscode/
 
+# 本地 pub 包缓存（绕开沙箱虚拟化的 Temp，不入库）
+.pub-cache/
+
 # Flutter 自动生成的插件注册物（flutter pub get 会重建，不入库）
 app/flutter/windows/flutter/generated_plugin_registrant.cc
 app/flutter/windows/flutter/generated_plugin_registrant.h

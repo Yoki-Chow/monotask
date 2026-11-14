@@ -5,7 +5,7 @@
 ## Sub-features
 
 - `create-project` `newProject` → prompt（`promptInput` + `promptConfirm`）。
-- `project-list` `projectList` 列出 kind=project 的 active 项。
+- `project-list` `projectList` 列出 kind=project 且 status ∉ {archived, trashed} 的项（completed 项理论上也会列出，UI 无路径置 completed）；整卡可点进详情（`project-card-<id>`），标签筛选条已实现。
 - `children` 项目内 `projectChildren` + `newChildInput` + `addChild` 挂子行动（parentID 指向项目）。
 - `demote` `demoteProject` 项目回炉收件箱，子行动脱离挂载（parentID 置空）。
 - `back` `backToProjects` 返回项目列表。
@@ -31,3 +31,6 @@ Preconditions: 内存库，pump 起 App 后 nav-item-1。
 - 子行动挂载的判据在 DB 侧（parentID），列表命中只是可见性副证——两层都要断言。
 - 降级语义是「项目变成收件箱一条 + 子行动脱离」，不是删除：项目标题应出现在收件箱。
 - 判断卡组的项目归类（`judgePickProject`）产生的也是子行动，归属 judge.md 驱动配方。
+- **项目打标签入口不在项目页**：上游判据 5 的 TagPicker 只在右侧 Sheet 详情（`detail_pane.dart`），harness 造数走 `tagSvc.attachTags` 预置（full_ui_test 先例）；上游「底栏第二个 Tab」措辞已过期（现为侧栏，同序）。
+- `watchChildren` 只列 **active** 子行动：子行动完成后从项目详情消失但 parentID 仍在——「列表不见 ≠ 脱离挂载」，挂载断言永远以 DB parentID 为准。
+- `promptInput`/`promptConfirm` 同键也用于设置页标签弹窗：同屏只开一个弹窗时不冲突，断言时限定作用域防误命中。

@@ -49,9 +49,15 @@ dependencies:
   uuid: ^4.6.0
   shadcn_ui: ^0.58.0
   file_picker: ^13.3.2
+  window_manager: ^0.5.2
 
 dev_dependencies:
   flutter_test:
+    sdk: flutter
+  # 注意：integration_test 在依赖里时，flutter build apk --debug 产物经 am start
+  # 普通启动会在首个平台通道调用挂死（API 36 模拟器实测）；release 构建不含
+  # dev 依赖、不受影响。视觉/持久化取证走 release APK，见 verify-monotask-android。
+  integration_test:
     sdk: flutter
 
   # The "flutter_lints" package below contains a set of recommended lints to
@@ -86,22 +92,11 @@ flutter:
   # For details regarding adding assets from package dependencies, see
   # https://flutter.dev/to/asset-from-package
 
-  # To add custom fonts to your application, add a fonts section here,
-  # in this "flutter" section. Each entry in this list should have a
-  # "family" key with the font family name, and a "fonts" key with a
-  # list giving the asset and other descriptors for the font. For
-  # example:
-  # fonts:
-  #   - family: Schyler
-  #     fonts:
-  #       - asset: fonts/Schyler-Regular.ttf
-  #       - asset: fonts/Schyler-Italic.ttf
-  #         style: italic
-  #   - family: Trajan Pro
-  #     fonts:
-  #       - asset: fonts/TrajanPro.ttf
-  #       - asset: fonts/TrajanPro_Bold.ttf
-  #         weight: 700
-  #
-  # For details regarding fonts from package dependencies,
-  # see https://flutter.dev/to/font-from-package
+  fonts:
+    - family: Noto Sans SC
+      fonts:
+        - asset: assets/fonts/NotoSansSC-Regular.ttf
+        - asset: assets/fonts/NotoSansSC-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/NotoSansSC-Bold.ttf
+          weight: 700

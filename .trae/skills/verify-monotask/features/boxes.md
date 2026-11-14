@@ -8,7 +8,7 @@
 - `box-lists` `somedayList` / `referenceList`，someday 项有「升级为行动」。
 - `archive-view` `archiveList` 按 updatedAt 月份分组，每项「恢复」回原盒；`archiveSearch` 局部检索（标题+正文，大小写不敏感）。
 - `trash-view` `trashList`（全局唯一回收站入口），每项「恢复」回收件箱（回炉），`emptyTrash` 清空。
-- `detail-delete` 详情页 `detailDelete`（删除路径二）。
+- `detail-delete` 条目详情页 `detailDelete`（删除路径二）：详情是右侧 Sheet（非常驻右栏），`shad_sheet_close_icon` 关闭；archived 项禁直删。
 - `review-stats-entry` `boxReview` / `boxStats` 占位入口（内容形态 MVP 后制定，只验可达与占位文案）。
 
 ## How to get to it (user POV)
@@ -30,8 +30,10 @@ Preconditions: 内存库；someday/trash 项用 `db.createItem(kind: Kind.someda
 ## Gotchas
 
 - 回收站入口全局唯一在沉淀页；删除全局只有两条路径（判断选垃圾箱、详情页删除）——别在列表上找滑删/右键删除，不存在。
+- **`emptyTrash` 无确认弹窗**，点击即物理清除（`purgeAllTrashed` 写 tombstone，不可逆）：live exe 上绝对不可点；harness 里也只在内存库上点。
 - 回收站「恢复」语义 = 回炉收件箱（重新判断），归档「恢复」= 回原盒 active：两处按钮同文案不同语义，断言别搞混。
-- 归档分组键是 updatedAt 的月份标签，不是完成时间；造跨月数据要回写 updatedAt（seed.dart 有先例）。
+- 归档分组键是 updatedAt 的月份标签，不是完成时间；造跨月数据要回写 updatedAt（seed.dart 有先例）。上游归档判据中的排序切换、批量恢复、懒加载**源码未实现**（仅 updatedAt 分组 + 单项恢复 + 全量加载），验证时按未实现点名跳过。
+- `boxReview` / `boxStats` 是占位入口：点击有响应、显示占位卡，`backToBoxes` 可返回；不要把「入口可达」报成回顾/统计功能通过。
 - 启动时 `purgeExpiredTrash(trashCycleDays)` 会清过期项：涉及回收站的 live exe 截图注意默认 30 天周期。
 - **B1（产品缺陷，2026-11-10 审计在案）**：归档检索无匹配时整页被空态替换，搜索框随之消失且过滤词粘滞在页面 State（返回沉淀重进不复位，唯一复位是切走导航页）——驱动检索用例结束务必切导航复位，别在检索态里继续找 archiveSearch。
 - **B2（产品缺陷，在案）**：`emptyTrash` 无确认弹窗，一键物理清空全部回收站——只在内存库驱动，live exe 严禁点击。
