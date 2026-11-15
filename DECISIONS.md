@@ -2,6 +2,18 @@
 
 追加式决策日志，只记本仓库的新决策。演变历史由 git 承担，本文件只记「现在是什么结论、为什么」。
 
+## 2026-11-14 Apple 侧部署目标从 iOS 17 提升到 iOS 27
+
+**问题**：UI 实现开工前，原「iOS 17 钉子」（为 Windows 无 Xcode 环境下 Xcode 15 可构建而设）是否仍成立？
+
+**决策**：`project.yml` deploymentTarget 与 MonotaskCore platforms 的 iOS 全部提升到 27.0（macOS 14 维持不动，Mac 侧另行决策）。原型与正式 UI 以 iOS 27 的 Liquid Glass 观感为基线。
+
+**理由**：原钉子的动因（Windows 纯文本维护 + Xcode 15 构建校验）已被 Mac 工具链就绪取代（Xcode 27.1 实机验证链路全通）；产品判断取最新系统观感优先，Liquid Glass 为基线，不为老系统兼容而降级观感与新 API。
+
+**未采用的候选**：维持 iOS 17 兼容老设备（观感降级、新 SwiftUI API 受限、双外观维护成本）。
+
+**一手来源**：分支 `feat/apple-app-foundation`（project.yml + core/Package.swift 本次变更）。
+
 ## 2026-11-10 Apple 侧 P0+P1：XcodeGen 生成工程 + 纯 SPM core 包，写路径编译期密封
 
 **问题**：iOS 端（Swift + SwiftUI + GRDB）在无 Xcode 的 Windows 开发机上落盘、Mac 上少量命令重建验证；契约要求的「迁移单点收敛」如何在 Swift 类型层结构性成立。
