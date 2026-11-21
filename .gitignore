@@ -30,3 +30,4 @@ app/flutter/windows/flutter/generated_plugins.cmake
 
 draw.io editor backups
 .*.bkp
+.*.dtmp
