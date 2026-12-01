@@ -27,3 +27,7 @@ skills-lock.json
 app/flutter/windows/flutter/generated_plugin_registrant.cc
 app/flutter/windows/flutter/generated_plugin_registrant.h
 app/flutter/windows/flutter/generated_plugins.cmake
+
+draw.io editor backups
+.*.bkp
+.*.dtmp
