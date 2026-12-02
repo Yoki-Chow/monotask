@@ -31,3 +31,6 @@ app/flutter/windows/flutter/generated_plugins.cmake
 draw.io editor backups
 .*.bkp
 .*.dtmp
+
+# golden 比对失败时的实际输出（flutter test --update-goldens 更新基线后消失）
+app/flutter/test/golden/goldens/*.failed.png
