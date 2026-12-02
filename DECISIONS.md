@@ -263,3 +263,21 @@
 **未采用的候选**：失败后 UI 保持新值等待重试（ShadSwitch 值来自 meta 快照，回显旧值更诚实，toast 说明「暂存在内存中」足矣）；失败弹窗（页稿是右下角 toast）。
 
 **一手来源**：分支 `feat/ui-settings`；`app/flutter/lib/ui/settings/settings_page.dart`（重写：分区卡 + 行布局、_saveMeta 单点、失败 toast）、`app/flutter/lib/ui/app_shell.dart` 与 `app/flutter/lib/main.dart`（writeMeta 穿透）、`test/settings_save_test.dart`（1 项）、`test/golden/settings_page_golden_test.dart`、`test/golden/goldens/settings_page.light.png`。
+
+## 2026-12-02 Windows UI 重构收尾：深色 5 页 golden，加载失败态补注入入口，深浅共用一套几何
+
+**问题**：PR12 收尾时，12-深色主题 5 页（行动 / 收集 / 判断 / 项目 / 沉淀）怎么取证；行动页与判断页的加载失败态 UI（PR2 已落 ErrorState）一直只有渲染没有触发通道；14-响应式 两页（1024 / 800 宽）与 PR2 已落的断点测试是否重复；深色稿与浅色稿的色板差异落在哪一层。
+
+**决策**：
+1. 深色取证 = 五个页级 golden 测试参数化为 `shoot(dark)`，同一套种子数据分别出 `.light.png` 与 `.dark.png`（12-深色主题 各页与对应浅色基础页布局完全同构，只有色板反转：正文 #E8E9EC、次级 #A6A9AF、主色 #4C8DFF、警示 #E0A63D）。不新增深色专页测试：色板本身已有 theme_test 锁值，golden 锁的是「页面在深色下整体可用」。项目页深色走 `MonotaskApp(themeMode: dark)`（整窗含壳层），其余四页走 `goldenHarness(dark: true)`（内容区）。
+2. 失败态注入入口：行动页加 `watchActionsOverride`（测试注入报错流，生产为 null 走 db 流），判断页加 `inboxSnapshotOverride`（注入抛错假件）。与 settings 的 `writeMeta` 同款参数注入，壳层接线默认 null 不动。`test/states_test.dart` 两项：报错触发 ErrorState（标题 / 描述文案断言）→ 切换假件为好流后点「重试」恢复列表 / 卡片。收集页「同步失败」仍不落（无同步通道，PR2 决策 4）；归档 / 项目页的失败态注入此前已各自落地。
+3. 响应式复核结论：14-响应式 p00（1024 宽）/ p01（800 宽）画的行动页裁剪（隐藏搜索框与筛选行、按钮缩「新建」、800 再隐藏分段）与 PR2 `actions_page_test.dart` 既有断点用例逐条对上，不新增代码；壳层断点（1024 折叠侧栏、800 minimal、1440 恢复）在 app_shell_test 既有用例。深色 golden 沿用 1440x900 基准，不为窄宽出图。
+4. 深色与浅色共用 tokens.dart 的几何 / 字阶 / 间距，只在 theme.dart 的两套 ShadThemeData 色板分叉；golden 基线各 10 张（5 页 × 2），连跑 3 次字节级一致。
+
+**理由**：
+1. 同种子双出图：深色稿与浅色稿同构意味着深色用例的正确性只剩「色板反转且可读」，seed 复用让两图可逐区域对照；若深色另造数据，两图差异会混入数据差异。
+2. 参数注入而不是把 db 做成接口：AppDatabase 是 drift 具体类，为两个失败态抽接口是全库改动；页面已有多处注入先例（pickDirectory / runExport / writeMeta），失败注入排齐即可。
+
+**未采用的候选**：深色独立 seed / 独立测试文件（数据差异污染对照）；把 db 抽成接口 mock（全库改动，收益只有两个错误分支）；响应式重写断点测试（与 PR2 既有用例重复）。
+
+**一手来源**：分支 `feat/ui-states`；`app/flutter/lib/ui/actions/actions_page.dart`（watchActionsOverride）、`app/flutter/lib/ui/collect/judge_page.dart`（inboxSnapshotOverride）、`app/flutter/test/states_test.dart`（2 项）、五个页级 golden 测试参数化（actions / collect / judge / projects / boxes）、`test/golden/goldens/*.dark.png` 5 张新基线、`test/golden/settings_page_golden_test.dart`（清未使用 import）。
