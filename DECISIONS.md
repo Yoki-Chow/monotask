@@ -100,3 +100,22 @@
 **未采用的候选**：go_router（依赖 + 路由树 + ShellRoute，收益只有深链）；Navigator 1.0 push（无法表达入口替换栈底，侧栏高亮要另算）；沿用 ShadSheet（与设计稿的列表收窄 / 行内编辑不符）。
 
 **一手来源**：分支 `feat/ui-shell`；`app/flutter/lib/ui/shell/`（app_router.dart、shell_scope.dart、sidebar.dart、title_bar.dart、detail_panel.dart、saved_views.dart）、`app/flutter/lib/ui/app_shell.dart`、`test/app_shell_test.dart`（8 项：标题栏几何、侧栏几何与折叠、路由可达、快捷键、详情面板、断点）。
+
+## 2026-12-02 Windows UI 重构行动页：筛选以路由参数为唯一事实源，页面级快捷键登记，设计稿留白处的落法
+
+**问题**：行动页（01-行动 13 个状态页）重构时，页内标签下拉、侧栏标签项、清单视图三处入口怎么共用一个筛选状态；多选模式的 Esc / Ctrl+A 怎么接进壳层的 CallbackShortcuts（按键只从获焦节点向上冒泡，页面在没有控件获焦时收不到）；设计稿没画或画得不一致的地方（日程视图、下拉样式、「打开日志目录」、今日清空的判据、筛选中的按钮行、收起键）怎么落。
+
+**决策**：
+1. 筛选的唯一事实源是 `AppRouter.arg`（`TagFilterArg` / `SavedViewArg`）。页内下拉选标签走 `router.enter(AppRoute.actions, arg:)`，侧栏标签项与清单视图也走同一入口；页面在 `didUpdateWidget` 里按 arg 解析（组展开仍用 `TagService.filterTagIDs`），解析期间列表走骨架。清单视图只存 `tagID` 一种条件（`SavedViewsStore`），「保存为清单视图」保存当前标签筛选。
+2. 壳层新增 `PageHotkeys`（经 `ShellScope.hotkeys` 暴露）：页面在 `didChangeDependencies` 登记 `onEscape`（返回 true = 已处理）与 `onSelectAll`，`dispose` 时只清自己登记的闭包。壳层 Esc 顺序：收详情 → 问页面 → 退栈；Ctrl+A 默认无动作，交给页面。
+3. 多选：「多选」按钮或 Ctrl+A 进入（Ctrl+A 进入即全选当前列表），Esc 退出；批量面板 118 宽在列表右侧，五个操作全部可达。新增 `TransitionService.moveToProject`（只改 parentID，目标须为存活项目），contracts/schema.md 迁移表补「补挂项目」一行。
+4. 「今日清空」横幅的判据：`watchActionsSettledToday`（今天 updatedAt 的 completed / archived 行动，且日程在今天之前）。今天组为空且有已结条目时显示灰字完成行 + 横幅；全部活跃行动为空时文案换成「全部完成，干得漂亮」。
+5. 设计稿留白处：日程视图无页面稿，按 actions.md 做「月网格 7×6 + 下方当天列表」，色值沿用行动页 token；标签下拉用 shadcn `ShadPopover` 默认样式（13-交互状态 没有 popover 规格）；「打开日志目录」接 `openDataDir`（当前没有日志文件，打开 sqlite 所在的应用数据目录，测试可注入）；筛选行右端 ⌄ 实现为「收起筛选行」，收起后按钮移到 tab 行右端；p08「筛选无结果」页没画「保存为清单视图 / 多选」两个按钮，但判据 7 要求筛选中能保存视图，所以筛选中保留整行。
+6. 页内搜索只查 kind = action（含归档、不含垃圾箱，与 search.md 一致），结果行无完成圈；跨盒子全局搜索随 `feat/ui-search` 落到 route-search，其判据 2/3/4 的测试届时恢复。
+
+**理由**：
+1. 侧栏高亮按 `router.arg` 判断，页面如果自己另存一份筛选状态，两处会在重命名 / 切视图时漂移；走同一路由参数后只有一份。
+2. 按键事件只沿焦点链冒泡，页面内的 `CallbackShortcuts` 在没有控件获焦时收不到 Esc；把登记处放在壳层是改动最小且不引入 Focus 争抢的做法。
+3. `pickOption` 取消与「脱离项目」都返回 null，用字符串哨兵区分取消和清空。
+
+**一手来源**：分支 `feat/ui-actions`；`app/flutter/lib/ui/actions/`（actions_page.dart、action_row.dart、schedule_view.dart）、`app/flutter/lib/ui/shared/dialogs.dart`、`app/flutter/lib/ui/shell/shell_scope.dart`、`app/flutter/lib/db/app_database.dart`（`watchTagsByItem`、`watchActionsSettledToday`）、`app/flutter/lib/domain/transition.dart`、`test/actions_page_test.dart`（12 项）、`test/golden/actions_page_golden_test.dart`。

@@ -69,6 +69,7 @@
 | 归类并完成 | inbox → action + completed 同事务一次过卡（引导「立即执行→完成」专用；可挂 parentID 为项目已完成子行动） |
 | 撤回上一张 | 已归类的单条显式反向迁移；completed 直达 inbox（不经过活跃行动） |
 | toInbox 回炉 | 活跃 / 已完成条目回 inbox：清 scheduledAt、脱离 parentID（项目同规则，子行动一并脱离） |
+| 补挂项目 | 活跃非项目条目改 parentID 为存活项目 / 清空；kind / status 不动（actions.md attach-project，批量面板「移动到项目」同入口） |
 | 完成 | active → completed；周期循环旧实例直达 archived |
 | 归档 | completed → archived（自动或手动） |
 | 恢复 | archived → 原盒子原挂载（原路恢复，不回收件箱） |
