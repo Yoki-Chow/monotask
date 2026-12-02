@@ -186,3 +186,24 @@
 2. 行内计数每行一个 `watchChildren` stream 会在项目多时炸监听数；一次查询分组是既有 `watchTagsByItem` 的同款做法。
 
 **一手来源**：分支 `feat/ui-projects`；`app/flutter/lib/ui/projects/projects_page.dart`（重写）、`app/flutter/lib/ui/shell/sidebar.dart`（高亮随路由）、`app/flutter/lib/ui/detail/detail_pane.dart`（项目归档按钮）、`app/flutter/lib/ui/app_shell.dart`（projects 接线 onOpenLogs）、`app/flutter/lib/db/app_database.dart`（watchProjectChildren、watchProjectChildCounts）、`test/projects_page_test.dart`（6 项）、`test/golden/projects_page_golden_test.dart`、`test/golden/goldens/projects_page.light.png`、`test/full_ui_test.dart`（项目两测适配）。
+
+## 2026-12-02 Windows UI 重构沉淀页与回收站：分段视图持久化、分区卡选中内联详情、回收站两步清空
+
+**问题**：沉淀页按 05-沉淀 重建时，页稿「回收站选中」态把回收站详情画在分区卡下方，回收站要不要还有独立整页（08-回收站 3 页、路由 trash）；清空回收站的确认交互落在哪里；someday 行的标签 chip 与 tags.md「只有行动与项目可挂标签」冲突听谁的；「N 天后清除」的红灰档怎么划；页稿没画的统计入口怎么保住判据 7。
+
+**决策**：
+1. 沉淀页 = 头部（搜索 `boxesSearch` + 分段控件 卡片/列表，keyPrefix `boxesView`）+ 四张分区卡（未来可能会 / 参考资料 / 归档 / 回收站，大数字计数用各自分区色，选中 accentSoft + accentBorder）+ 选中盒内联详情 + 底部 回顾 / 统计 入口条。分区卡常驻可见，点卡即切换详情，不再有「进盒子 → 返回」的导航层（full_ui_test / judge_guide_test 的 backToBoxes 步骤删除）。默认选中未来可能会（05 p00）。
+2. 视图切换持久化 `local_meta.boxesView`（boxes.md 判据 3）。列表视图 = 分区 | 条数 | 最近条目 | 入口 表格，「查看」切回卡片视图并选中该盒。
+3. 回收站两层：沉淀页内联详情（恢复 + 「N 天后清除」chip + 「打开回收站」按钮）与独立整页 TrashPage（route trash，08 三页：门控说明 + 待清除 + 清空回收站）。清空是两步确认：点「清空回收站」出确认条（确认清空全部 N 条？），确认前行 chip 转「即将清除」白字红底；确认走 `purgeAllTrashed`，空态清空按钮置灰。入口链：沉淀详情 → 整页；整页返回走 PageHeader onBack（页稿没画返回键）。
+4. someday 行不显示标签 chip：设计稿 05 p00 画了 #工作 / #周末 chip，但 tags.md「标签只随行动与项目落库」与 `TagService.attachTags` 的 kind 校验都排除 someday，数据层永远为空；行组件保留 chip 渲染位，golden 种子按契约造（不挂标签）。理由：设计稿留白 / 矛盾处契约优先（同 judge p06 先例）。
+5. 「N 天后清除」chip：剩余天数 = 清理周期 − 已过整天；≤7 天红（dangerSoft 底 + dangerText 字，08 各页 2/5 天红、8/20/26 天灰的分界）；已到期「待清除」；周期未设置（meta 无 trashCycleDays）不显示 chip。
+6. 统计入口保留为底部入口条（页稿只画回顾）：boxes.md 判据 7「统计入口存在且点击有响应」，点按展开占位说明卡（`boxes-stats`）。回顾条「开始回顾」push route review（PR9 填充）。周期文案沿用设置值（默认 30 天）。
+7. 同步失败页（05 p04）不落：无同步通道（PR2 决策 4 延续）。归档仍走沉淀页内联详情（月分组 + 旧 SearchField，search.md 判据 5 保留），PR9 归档独立页落地时迁移。
+
+**理由**：
+1. 页稿分区卡与详情同屏（p02 回收站选中）说明卡片是「选中态」而非「导航入口」，分层导航会让分区卡消失、与页稿不符。
+2. 清空确认放在回收站整页而非内联：物理清除是高危操作，整页的门控说明 + 两步确认与 08-p02 页稿一致。
+
+**未采用的候选**：回收站只做内联不做整页（08 三页无着落）；someday 行硬造标签数据（违反 attachTags 校验）；清空用 ShadDialog（页稿画的是页内确认条）。
+
+**一手来源**：分支 `feat/ui-boxes`；`app/flutter/lib/ui/boxes/boxes_page.dart`（重写：分区卡 / 卡片视图详情 / 列表视图表格 / 回顾统计条 / TrashRow 公开）、`app/flutter/lib/ui/boxes/trash_page.dart`（新，route trash）、`app/flutter/lib/ui/app_shell.dart`（trash 接线）、`test/boxes_page_test.dart`（5 项）、`test/golden/boxes_page_golden_test.dart`、`test/golden/trash_page_golden_test.dart`、`test/golden/goldens/boxes_page.light.png`、`test/golden/goldens/trash_page.light.png`、`test/full_ui_test.dart` 与 `test/judge_guide_test.dart`（backToBoxes 步骤删除）。
