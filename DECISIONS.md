@@ -167,3 +167,22 @@
 3. p06 与契约冲突时按既定规则走 judge.md：判据是验收标准，页稿是视觉参考。
 
 **一手来源**：分支 `feat/ui-judge-guide`；`app/flutter/lib/ui/collect/judge_guide.dart`（重写：步骤点 / 面包屑 / 大选项卡 / 行选项 / tile 卡 / 延迟页日期与项目区 / 卡底固定行）、`app/flutter/lib/ui/collect/judge_page.dart`（头部引导分支、卡底行普通模式限定）、`test/judge_guide_test.dart`（10 项）、`test/golden/judge_guide_golden_test.dart`、`test/golden/goldens/judge_guide.light.png`。
+
+## 2026-12-02 Windows UI 重构项目页：三栏重建，侧栏高亮随路由，子行动完成圈
+
+**问题**：项目页按 04-项目 重建时，页稿的第三栏「项目详情」（名称 / 类型 / 标签 / 预估完成 / 创建于 / 归档）复用壳层右栏还是页面自己画；子行动计数与「预计」字段用哪些列；页稿没画的标签筛选怎么保留；页稿把已完成子行动排在活跃前面要不要跟；列表行的 N/M 计数怎么一次拿到。
+
+**决策**：
+1. 项目页 = 项目卡列表（264 卡，行内 5/9 进度条 + 预计 / 标签元信息，选中行 accentSoft）+ 子行动卡（完成圈 16、日程 chip「今天 20:00」、新增输入 + 添加、降级到收件箱）；第三栏复用壳层详情面板：点项目行 = 选中 + `onOpenDetail(project.id)`，面板内是 DetailPane 通用字段与操作。DetailPane 为项目新增「归档」按钮（`detailArchiveProject`）：archive 只收 completed，活跃项目走 complete → archive 两步，子行动挂载不动，列表按状态过滤自然隐藏。
+2. 「预计」= `scheduledAt`（projects.md「字段含预估完成时间」，schema 无独立 dueAt）；列表行元信息 `预计 MM-dd · #首个标签`，无日程显示「无期限」。行内 N/M 计数走新查询 `watchProjectChildCounts()`（一次监听全项目，避免每行一个 stream）；详情卡子行动列表走新查询 `watchProjectChildren`（active + completed，活跃在前），旧 `watchChildren`（仅 active）保留给既有测试与调用方。
+3. 筛选行（全部 / 标签）保留：页稿基础页没画，但 projects.md 判据 5 要求按标签筛选命中，放在页稿头部与卡片之间留白区（58px 空档），入口与行动页同款 TagFilterRow。页内搜索（SearchBox `projectSearch`，Ctrl F 提示）按页稿落在头部，空查询不影响列表。
+4. 子行动完成圈沿用行动页归档策略：完成后按 `archiveMode` 自动 / 手动归档；自动模式下完成子行动转 archived 后从列表消失（watchProjectChildren 只收 active + completed），这是既有归档策略的自然结果，不为列表保完成态。
+5. 状态页：无项目 / 搜索无结果 / 加载失败落在整片描边卡（`projects-state-card`），与收集页状态页同构；加载失败重试 = 递增 nonce 重建 stream；触发注入随 PR12。≤900 详情整页替换列表（壳层详情面板收起，返回键回列表）。
+6. 侧栏高亮修为随路由：Sidebar 自己 `AnimatedBuilder(router)` 重算高亮。这是 PR2 以来的旧 bug——侧栏不在壳层 `_content()` 的 ListenableBuilder 子树里，跨分区导航后高亮停在旧分区（项目页 golden 三栏取证时发现）；此前未被测到是因为行动 / 收集同属一个高亮分区。
+7. 与页稿的其他偏差：已完成子行动页稿排在活跃前面，实现活跃在前、已完成灰显跟后（批量完成时的可操作性）；「新增子行动」页稿是一个按钮，实现为常驻输入框 + 添加按钮（沿用 full_ui_test 的 newChildInput / addChild 判据路径）；详情面板字段名与页稿不同（日程 vs 预估完成，无「创建于」——schema 无 createdAt）。
+
+**理由**：
+1. 第三栏如果页面自己画，壳层详情面板与它会在 240px 右栏上互相遮挡；复用后行为与「行动-已选中」一致（Esc 收起、点子行动换内容）。
+2. 行内计数每行一个 `watchChildren` stream 会在项目多时炸监听数；一次查询分组是既有 `watchTagsByItem` 的同款做法。
+
+**一手来源**：分支 `feat/ui-projects`；`app/flutter/lib/ui/projects/projects_page.dart`（重写）、`app/flutter/lib/ui/shell/sidebar.dart`（高亮随路由）、`app/flutter/lib/ui/detail/detail_pane.dart`（项目归档按钮）、`app/flutter/lib/ui/app_shell.dart`（projects 接线 onOpenLogs）、`app/flutter/lib/db/app_database.dart`（watchProjectChildren、watchProjectChildCounts）、`test/projects_page_test.dart`（6 项）、`test/golden/projects_page_golden_test.dart`、`test/golden/goldens/projects_page.light.png`、`test/full_ui_test.dart`（项目两测适配）。
