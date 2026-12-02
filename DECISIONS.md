@@ -119,3 +119,29 @@
 3. `pickOption` 取消与「脱离项目」都返回 null，用字符串哨兵区分取消和清空。
 
 **一手来源**：分支 `feat/ui-actions`；`app/flutter/lib/ui/actions/`（actions_page.dart、action_row.dart、schedule_view.dart）、`app/flutter/lib/ui/shared/dialogs.dart`、`app/flutter/lib/ui/shell/shell_scope.dart`、`app/flutter/lib/db/app_database.dart`（`watchTagsByItem`、`watchActionsSettledToday`）、`app/flutter/lib/domain/transition.dart`、`test/actions_page_test.dart`（12 项）、`test/golden/actions_page_golden_test.dart`。
+
+## 2026-12-02 Windows UI 重构收集页与判断页：面板常驻 + 判断改路由，普通模式两步确认，草稿挂壳层
+
+**问题**：收集页按 02-收集 重构时，收集面板是常驻卡还是弹层，「收起」与 collect.md「常规启动不自动打开面板」怎么共存，进判断页再回来草稿怎么保留；判断从收集页内嵌改为路由 judge 后队列怎么冻结、普通模式要不要「确认过卡」这一步、队列顺序怎么持久化；设计稿没画或与契约不一致的地方（收集页搜索框、快速入口、行首圆点 / 文件图标、减压出口、空态卡）怎么落。
+
+**决策**：
+1. 收集面板是页面内的常驻卡（02-收集 316,184 1132x148 surfaceLow 底 + accentBorder 描边）。默认展开；点「收起」收成 44 高的提示条，收起状态持久化到 `local_meta.capturePanelCollapsed`（02-收集-面板收起 批注「收起状态跨会话保留」）；收件箱为空时不显示「收起」（02-收集-收件箱空 页稿）。collect.md「常规启动不自动打开面板」在新形态下对应「上次没收起就展开」，不再有独立的弹层打开动作。
+2. 草稿（标题 / 描述）挂在壳层的 `CaptureDraft` 上，收集页只持有控制器并双向同步；收起、进判断页再回来（收集页随路由重建）草稿都在。草稿只在内存，不跨进程。
+3. 「快速入口 Ctrl+Alt+Space」：顶栏按钮与壳层快捷键（经 `PageHotkeys.onQuickCapture`，只有收集页登记）都展开面板并聚焦标题。应用失焦时的系统级全局热键要注册 Windows 热键插件，未做。
+4. 判断改路由：收集页「开始判断 N」push `AppRoute.judge`，`JudgePage` 进入时用 `inboxSnapshot()` 冻结队列（判断中的新收集不插队）；关闭 / Esc / 减压出口 / 「回到收集页」都是 `router.back()`。无壳层（安卓原型）时收集页内嵌 `JudgePage`。
+5. 普通模式按 judge.md「确认与跳过」做成两步：点归类行只是选中（左缘 3px accent 竖条、图标与文字 accent），「确认过卡」才落库；未选确认 = 跳过。引导模式仍是终点选择即提交，不显示「确认过卡」。
+6. 队列顺序：LIFO / FIFO 由 `local_meta.queueOrder` 持久化；进入时 FIFO = 快照整体反转，切换时当前卡不动、剩余卡片按 updatedAt 重排。
+7. 卡片标题 / 描述是内联输入框（03-判断 340,188 光标）：回车或失焦即写库（`updateItemFields`）并回写快照；确认 / 跳过前先提交编辑，保证「新建项目」取到改后标题（judge.md 判据 12）。
+8. 全部过卡后停在「判断完成」页（03-判断-收件箱已清空）：successSoft 方块 + 「N 张卡片已全部归类 3 条行动 · 1 个项目」统计 + 「回到收集页」；完成页仍可撤回。旧实现「队列耗尽自动退回收集页」取消。
+9. 设计稿留白处：收集页稿没画搜索框，按 13-交互状态「浏览管理页统一 260px 页内检索框」与 search.md 判据 5 在顶栏加 `SearchBox`（`inboxSearch`，归档页随 feat/ui-archive 换同一组件）；行首 6px accent 圆点用于所有行（稿上 2 行画的是文件图标，没有可依据的规则，数据层也没有来源字段）；「同步失败」页无同步通道不落（PR2 决策 4）；减压出口按设置 `reliefExit` 显示，≤900 隐藏；判断卡上的标签 chip 是判断中选的标签（收件条目本身不挂标签，tags.md）；`watchTagsByItem` 加 `ORDER BY tags.name`（无序 join 让行尾 chip 顺序随库实例变化，actions golden 比对失败过）。
+10. 判断页加载失败态按 03-判断-加载失败 落了 ErrorState + 重试，触发注入随 PR12。
+
+**理由**：
+1. 页面稿里面板是页面的一部分而不是弹层，「收起状态跨会话保留」只有常驻卡才成立。
+2. 草稿挂壳层比挂页面 State 多一个 10 行的类，换来进判断再回来不丢字；写库存草稿每键一次 IO，不取。
+3. 两步确认来自 judge.md 判据 7 / 10 / 11 的「并确认」与页面稿的「确认过卡」按钮；旧实现的即点即过卡与契约不符。
+4. 顺序切换只重排剩余卡片：当前卡已在审，重排它会丢用户已选的归类与标签。
+
+**未采用的候选**：收集面板做成弹层 + 启动不打开（与页面稿的常驻卡不符）；草稿每键写 local_meta（IO 频繁且无跨进程需求）；判断仍在收集页内嵌渲染（路由 key 要换回 route-judge，页面会重建，与路由可达测试冲突）；普通模式保留即点即过卡（与 judge.md「并确认」不符）。
+
+**一手来源**：分支 `feat/ui-collect-judge`；`app/flutter/lib/ui/collect/`（collect_page.dart、inbox_row.dart、capture_draft.dart、judge_page.dart、judge_guide.dart）、`app/flutter/lib/ui/shared/controls.dart`（TopBarButton）、`app/flutter/lib/ui/shared/page_header.dart`（titleWidth / afterSubtitle）、`app/flutter/lib/ui/shell/shell_scope.dart`（onQuickCapture）、`app/flutter/lib/db/app_database.dart`（inboxSnapshot、watchTagsByItem ORDER BY）、`test/collect_test.dart`（9 项）、`test/judge_test.dart`（10 项）、`test/golden/collect_page_golden_test.dart`、`test/golden/judge_page_golden_test.dart`。
