@@ -81,3 +81,22 @@
 **未采用的候选**：退回 Material + 自绘（重写量大，且设计稿的侧栏 / 任务行本就要自绘，基础控件层得不到收益）；照审查报告写 token（报告口径过期，且其中字阶建议与 13-交互状态 的 5 档封闭字阶不一致）；照页面半像素字号原样写（Flutter 落到 11.5 / 12.5 会与 Windows 12px 最小可读值冲突，且违反封闭字阶）。
 
 **一手来源**：分支 `feat/ui-tokens`；`app/flutter/lib/ui/tokens.dart`、`app/flutter/lib/ui/theme.dart`、`app/flutter/test/theme_test.dart`（17 项断言）；解析脚本与元素表在本地 `.audit/ui-refactor/`（parse-drawio.ps1、elements.tsv 6169 个元素、tokens.tsv）。
+
+## 2026-12-02 Windows UI 重构壳层：类型化路由枚举 + 路由栈，详情改内容区内联面板
+
+**问题**：壳层按设计稿重构时，导航用什么模型（索引 switch / Navigator / go_router）；详情面板沿用右侧 ShadSheet 还是按设计稿做内容区内联面板；设计稿没画全的两处（折叠开关位置、同步状态文案）怎么落。
+
+**决策**：
+1. 导航 = `enum AppRoute`（11 个路由对应设计稿可达页面）+ `AppRouter extends ChangeNotifier` 的路由栈。侧栏入口走 `enter`（栈底重置），流程页走 `push` / `back`。页面根节点挂 `Key('route-<name>')`，路由可达测试按 key 断言。不引入 go_router，不用 Navigator 1.0 push。
+2. 详情 = 内容区右侧内联面板 240 宽（`shell/detail_panel.dart`），点行后滑出、列表收窄，Esc 或关闭键收起；≤1200 宽按 14-响应式 收起。ShadSheet 不再用于 Windows 壳层，安卓原型保留 sheet 承载。
+3. 折叠开关放侧栏左下角（设置项下方）。设计稿「行动-折叠边栏」页批注写「点击侧栏左下角折叠按钮」，但展开态与折叠态两页都没有画出该按钮，位置按批注落。
+4. 侧栏底部同步状态显示「仅本地」+ 绿点。设计稿写「已同步 · 刚刚」，但当前没有同步通道（data-sync.md 只是契约，DECISIONS 2026-11-09 已点名通知通道未决策），不能在 UI 上声称已同步。
+
+**理由**：
+1. 桌面应用没有 URL / 深链需求；11 个路由、侧栏高亮按分区归并（judge → collect，trash / review / archive → boxes）用一个枚举 + 栈就能表达，`AppRouter` 约 70 行、零依赖。go_router 要加依赖并重写测试装配；Navigator 1.0 的 push 语义与「侧栏入口替换栈底」冲突。
+2. 设计稿「行动-已选中」页明确：列表收窄、详情自右侧滑出、行内编辑；sheet 是覆盖层，会挡住列表，与「点空白处收起」也不一致。
+3. 断点自动折叠与手动折叠分开记：`_userCollapsed` 为 null 时跟随断点，用户点过开关后以用户为准，断点切换时重置。
+
+**未采用的候选**：go_router（依赖 + 路由树 + ShellRoute，收益只有深链）；Navigator 1.0 push（无法表达入口替换栈底，侧栏高亮要另算）；沿用 ShadSheet（与设计稿的列表收窄 / 行内编辑不符）。
+
+**一手来源**：分支 `feat/ui-shell`；`app/flutter/lib/ui/shell/`（app_router.dart、shell_scope.dart、sidebar.dart、title_bar.dart、detail_panel.dart、saved_views.dart）、`app/flutter/lib/ui/app_shell.dart`、`test/app_shell_test.dart`（8 项：标题栏几何、侧栏几何与折叠、路由可达、快捷键、详情面板、断点）。
