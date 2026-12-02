@@ -228,3 +228,20 @@
 **未采用的候选**：回顾做成沉淀页内嵌卡片（09 页稿是整页标题「回顾」+ 独立完成流程）；归档详情保留在沉淀页（两处月分组实现漂移）；完成日期用独立 archivedAt 列（schema 无此列，迁移表加列超出本 MR 范围）。
 
 **一手来源**：分支 `feat/ui-review-archive`；`app/flutter/lib/ui/boxes/review_page.dart`（新，route review）、`app/flutter/lib/ui/boxes/archive_page.dart`（新，route archive）、`app/flutter/lib/ui/boxes/boxes_page.dart`（归档详情降为入口卡，删旧月分组实现）、`app/flutter/lib/ui/app_shell.dart`（review / archive 接线）、`test/review_archive_test.dart`（5 项）、`test/golden/review_page_golden_test.dart`、`test/golden/archive_page_golden_test.dart`、`test/golden/goldens/review_page.light.png`、`test/golden/goldens/archive_page.light.png`、`test/full_ui_test.dart`（归档两测适配独立页与 SearchBox）。
+
+## 2026-12-02 Windows UI 重构搜索页：独立 route search，类型分组结果 + 最近搜索持久化
+
+**问题**：全局搜索从行动页页内搜索升级为独立页（10-搜索 3 页 / Ctrl+F）后，类型筛选的「沉淀 / 归档」不是 kind 而是投影组合怎么分组；最近搜索存哪、什么时机写入；输入框在结果视图要不要保留；「退出再进」的测试路径怎么走稳。
+
+**决策**：
+1. 搜索页 = route search（Ctrl+F push，PageHeader 返回 + 关闭按钮）：顶部 SearchBox（初始态与结果视图共享，p00 356,180 带当前关键词），下方结果区。分组 = 收件（kind=inbox）/ 行动（kind=action 非归档）/ 项目（kind=project 非归档）/ 沉淀（someday ∪ reference）/ 归档（status=archived）——类型筛选按「组名」过滤而不是 kind（searchItems 的 kind 参数不够用，取全量后在内存分组 / 过滤；查询本身仍是 SQL LIKE title+note）。垃圾箱排除由 `searchItems` 的 status 过滤保证（search.md 判据 1）。
+2. 类型筛选行 = 全部 / 收件 / 行动 / 项目 / 沉淀 / 归档 文字 chip（选中 accent）；标签筛选复用 TagFilterRow（组展开 filterTagIDs，组 ∪ 子标签 ∪ 经项目继承，search.md 判据 3）。筛选行放横向滚动容器防溢出。
+3. 最近搜索持久化 `local_meta.recentSearches`（JSON 数组，上限 5，提交时去重插首）；初始态（未提交查询）显示 最近搜索 + 热门标签（前 6 个非组标签 chip，点击挂上标签筛选）。
+4. 结果行 = 标题 + 元信息（行动 = 日程时间 chip；归档 = 完成了 MM-dd · 可原路恢复；项目 / 收件 / 沉淀 = 说明文字），点击经 `onOpenDetail` 进壳层右栏详情，行上无完成 / 删除等直接操作（search.md open-detail / 判据 4）。
+5. 测试路径：输入框获焦后 Esc / Ctrl+F 会被文本编辑快捷键链吞掉，「退出再进」改用页面「关闭」按钮（router.back）；清空关键词提交回到初始态，最近搜索来自持久化 meta（同会话渲染 + meta 断言双证）。全量重挂 App 后 autofocus 在测试下恢复不稳定，不作为验证路径。
+
+**理由**：
+1. searchItems 已排除垃圾箱并支持 tagIDs（直挂 ∪ 经项目），分组与类型过滤在内存做即可承载「沉淀 = 两种 kind、归档 = 一种 status」的投影语义，不为筛选扩 SQL。
+2. 最近搜索只在提交时写入：输入过程不落库，Esc 放弃的草稿不污染记录。
+
+**一手来源**：分支 `feat/ui-search`；`app/flutter/lib/ui/search/search_page.dart`（新，route search）、`app/flutter/lib/ui/app_shell.dart`（search 接线，_RouteStub 全部清空）、`test/search_page_test.dart`（6 项）、`test/golden/search_page_golden_test.dart`、`test/golden/goldens/search_page.light.png`、`test/app_shell_test.dart`（Ctrl+F 入口既有用例保持通过）。
