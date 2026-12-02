@@ -1,6 +1,6 @@
 # monotask-pstack
 
-GTD 个人事务管理 App（多端：苹果生态用 Swift + SwiftUI，Windows / Android 端用 Flutter）。本仓库从需求出发全新实现。需求按 Feature Map 形态书写，作为验证技能的上游与 agent 的验收依据。
+monotask 是本地优先的 GTD 个人事务客户端（多端：苹果生态用 Swift + SwiftUI，Windows / Android 端用 Flutter）。本仓库按规格驱动开发（Spec-Driven Development）从零实现：features/ 是行为级规格，完成判据即验收判据（acceptance criteria），验证技能对照规格逐条取证后才算完成。
 
 ## 技术栈
 
@@ -12,7 +12,7 @@ GTD 个人事务管理 App（多端：苹果生态用 Swift + SwiftUI，Windows 
 
 ```text
 mono-task-pstack/
-├── features/          # Feature Map：每文件一个模块，需求 = 用户可观察的行为 + 完成判据
+├── features/          # Feature Map：每文件一个模块，规格 = 用户可观察的行为 + 完成判据
 │   ├── README.md      # 地图索引：基线前置、取证约定、全量回归顺序、模块导航
 │   ├── journeys.md    # 跨模块旅程：多模块变更加跑，全量回归收尾
 │   ├── collect.md     # 收集
@@ -36,7 +36,7 @@ mono-task-pstack/
 
 ## 写法约定
 
-- **Feature Map 形态**：每个模块五段，即子功能（Sub-features，`中文名（english-id）：一行行为描述`）、用户路径（怎么到达）、行为语义（做什么）、完成判据（observable end state，验证技能逐条对照取证）、Gotchas。入口契约见 [features/README.md](features/README.md)。
+- **Feature Map 形态（行为级规格）**：每个模块五段，即子功能（Sub-features，`中文名（english-id）：一行行为描述`）、用户路径（怎么到达）、行为语义（做什么）、完成判据（observable end state，验证技能逐条对照取证）、Gotchas。入口契约见 [features/README.md](features/README.md)。
 - **跨模块旅程**：串联多模块的路径与全局不变量在 [features/journeys.md](features/journeys.md)，模块文件不重复。
 - **现状快照**：需求只写「现在是什么」，不带演变史；历史由 git 承担。
 - **仅功能语义**：只写功能行为（状态、数据、规则）。控件、动效、布局、平台入口形态等 UI 描述由各端交互文档承载，不在 features/。
