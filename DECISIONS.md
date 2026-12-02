@@ -207,3 +207,24 @@
 **未采用的候选**：回收站只做内联不做整页（08 三页无着落）；someday 行硬造标签数据（违反 attachTags 校验）；清空用 ShadDialog（页稿画的是页内确认条）。
 
 **一手来源**：分支 `feat/ui-boxes`；`app/flutter/lib/ui/boxes/boxes_page.dart`（重写：分区卡 / 卡片视图详情 / 列表视图表格 / 回顾统计条 / TrashRow 公开）、`app/flutter/lib/ui/boxes/trash_page.dart`（新，route trash）、`app/flutter/lib/ui/app_shell.dart`（trash 接线）、`test/boxes_page_test.dart`（5 项）、`test/golden/boxes_page_golden_test.dart`、`test/golden/trash_page_golden_test.dart`、`test/golden/goldens/boxes_page.light.png`、`test/golden/goldens/trash_page.light.png`、`test/full_ui_test.dart` 与 `test/judge_guide_test.dart`（backToBoxes 步骤删除）。
+
+## 2026-12-02 Windows UI 重构回顾页与归档页：四节翻阅、完成回顾摘要、月度时间线独立页
+
+**问题**：回顾（09）按页稿是整页流程还是卡片、「本次已翻阅 N / 4 节」怎么计数、周期与上次时间从哪来、完成摘要里「完成 1 条今日行动」的入口在哪；归档（11）从沉淀页内联迁到独立页后，排序 / 批量恢复 / 懒加载怎么落、完成日期用哪列、检索结果的分组方式。
+
+**决策**：
+1. 回顾是沉淀入口 push 的整页（route review）：标题下周期行（`reviewCycleDays` 缺省 7 → 「每周五 09:00」；1 / 3 / 30 分别渲染 每天 / 每 3 天 / 每月 09:00）+「上次 N 天前」（`reviewLastAt`）；头部 全部盒子 / 自定义 分段（自定义范围 review.md 留待 MVP 后，选中只显示占位说明，仍翻全部盒子）+ 完成回顾（primary）。四节 = 今日行动 / 等待中 / 项目进度 / 未来可能会 · 一键升级；点节头标记「翻阅」，计数「本次已翻阅 N / 4 节」。完成回顾写 `reviewLastAt`，摘要「升级 X 条未来可能会 · 完成 Y 条今日行动 · 下次回顾 <日期> 周五 09:00」（下次 = lastReview + 周期，9:00）。
+2. 「完成 1 条今日行动」页稿没画完成圈但摘要要计数：今日行动行给完成圈（`review-complete-<id>`），完成走行动页同款自动归档策略并计数。someday 行三出口 = 升级为行动（ToAction）/ 升级为项目（ToNewProject）/ 回炉（toInbox），回炉不计入升级数。someday 行不显示标签 chip（同沉淀页：tags.md 契约只有行动与项目可挂标签，05/09 页稿的 #工作 chip 不落）。
+3. 无内容态（09 p02）：四节全空 → EmptyState「各盒子暂无内容可回顾」+ 完成回顾置灰；完成页（09 p01）：success 方块 + 摘要 + 关闭（router.back）+ 底部「所有盒子都已翻阅 / 回顾周期到点后会再次提醒」。
+4. 归档迁独立页（route archive）：沉淀页归档卡详情降为计数摘要 + 「打开归档」入口（与回收站详情同构）。月度时间线按 updatedAt 分月（月标签 = 年 + 月；归档 / 完成 / 创建三时间在 schema 里只有 updatedAt 一列，用它）；行 = 多选圈 + 类型（行动 accent / 项目 reference 色）+ 标题 + 完成了 MM-dd + 原路恢复（ts.restore，原路含原项目挂载）。
+5. 排序循环切换 时间倒序 → 时间正序 → 名称倒序 → 名称正序（`archiveSort` 一键循环，持久化，判据 3）；检索时结果按事务类型分组（判据 2），检索框换 SearchBox（`archiveSearch`，search.md 判据 5 从「归档仍用旧 SearchField」升级为统一组件）。批量恢复 = 选中行集合一次 restore，成功 toast（AppToast 非危险样式，3 秒自动消失）。
+6. 懒加载：每屏 50 条，滚动到 90% 增量 +50（archive.md 判据 5 要求不内存全量渲染；过滤 / 排序仍在内存做，1000 条级别可接受）。归档统计卡（本月 / 上月 / 全部）按 updatedAt 月界统计。空态（11 p01）+ 加载失败态（重试 / 打开日志目录，注入随 PR12）。
+7. 「完成回顾」入口链：沉淀页底部回顾条「开始回顾」push route review；review / archive 页返回走 PageHeader onBack（页稿未画返回键）。
+
+**理由**：
+1. 翻阅计数取「点节头」而不是滚动检测：滚动可见性判定依赖 viewport 时序，FakeAsync 测试不稳定；点节头语义是用户显式确认该节看过。
+2. 归档留在内存排序 + 分页渲染，而不是数据库分页：drift 的 limit/offset 分页要为每种排序写查询，当前量级（判据 5 的 1000 条）内存排序 + 50 条增量渲染已满足「不一次性渲染全量」。
+
+**未采用的候选**：回顾做成沉淀页内嵌卡片（09 页稿是整页标题「回顾」+ 独立完成流程）；归档详情保留在沉淀页（两处月分组实现漂移）；完成日期用独立 archivedAt 列（schema 无此列，迁移表加列超出本 MR 范围）。
+
+**一手来源**：分支 `feat/ui-review-archive`；`app/flutter/lib/ui/boxes/review_page.dart`（新，route review）、`app/flutter/lib/ui/boxes/archive_page.dart`（新，route archive）、`app/flutter/lib/ui/boxes/boxes_page.dart`（归档详情降为入口卡，删旧月分组实现）、`app/flutter/lib/ui/app_shell.dart`（review / archive 接线）、`test/review_archive_test.dart`（5 项）、`test/golden/review_page_golden_test.dart`、`test/golden/archive_page_golden_test.dart`、`test/golden/goldens/review_page.light.png`、`test/golden/goldens/archive_page.light.png`、`test/full_ui_test.dart`（归档两测适配独立页与 SearchBox）。
