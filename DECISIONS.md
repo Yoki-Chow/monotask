@@ -245,3 +245,21 @@
 2. 最近搜索只在提交时写入：输入过程不落库，Esc 放弃的草稿不污染记录。
 
 **一手来源**：分支 `feat/ui-search`；`app/flutter/lib/ui/search/search_page.dart`（新，route search）、`app/flutter/lib/ui/app_shell.dart`（search 接线，_RouteStub 全部清空）、`test/search_page_test.dart`（6 项）、`test/golden/search_page_golden_test.dart`、`test/golden/goldens/search_page.light.png`、`test/app_shell_test.dart`（Ctrl+F 入口既有用例保持通过）。
+
+## 2026-12-02 Windows UI 重构设置页：方案 B 单列行布局，写入失败 toast 可重试
+
+**问题**：设置页按 06-设置 方案 B（分区标题在卡外、行 = 标签左控件右）重排时，旧卡片布局的键位（choice-* / settings-* / 标签管理 / 导出注入点）怎么保；保存失败态（p01）的「写入失败 → 修改暂存在内存中 → 重试」落在哪一层；回顾周期键 reviewCycle（weekly）与回顾页 reviewCycleDays（数字）分裂怎么合。
+
+**决策**：
+1. 方案 B 布局：分区标题（captionStrong muted）在描边卡外，卡内行 = 标签（+弱说明）左、控件右（TopBarButton 选项组 / ShadSwitch / 目录行）。全部既有键位保留（choice-themeMode-dark、settings-reliefExit / reviewNotify / continuousCapture / autoExport、newTag / newTagGroup / renameTag / deleteTag / addChildTag、pickExportDir / exportNow / exportDirPath / lastExportAt、settingsScroll、promptInput / promptConfirm），full_ui 设置用例零改动通过。
+2. 保存失败态（06 p01）：设置写入收敛到单点 `_saveMeta`（可注入 `writeMeta` 假件，生产走 db.metaSet）；失败把待写值暂存内存并出右下角 AppToast（「设置保存失败 · 配置文件被占用」/「修改暂存在内存中」/ 重试 + 关闭）；重试走同一单点，成功落库并撤 toast。写入注入沿 MonotaskApp → AppShell → SettingsPage 穿透（与 pickDirectory / runExport 同款）。
+3. 回顾周期统一到 `reviewCycleDays`（1 / 3 / 7 / 30，标签 每天 / 每 3 天 / 每周 / 每月）：回顾页（route review）读的就是这个键，旧 reviewCycle（weekly）键作废。选项控件从 ghost/secondary 按钮换 TopBarButton（选中 soft 底），禁用态 = 当前值不可再点。
+4. 版本行按页稿落「0.9.0」静态值；设备 ID 行保留。减压出口的键名沿用 settings-reliefExit（collect.md / judge.md 语义不变）。
+5. 测试：settings_save_test 1 项（注入前一次写入失败的假件：toast 三要素、未落库、重试成功落库并撤 toast）。
+
+**理由**：
+1. 写入单点 + 注入假件：失败态是「写」的行为而非某个控件的，散在各控件的 try/catch 会漏（改键名就漏一处）。
+
+**未采用的候选**：失败后 UI 保持新值等待重试（ShadSwitch 值来自 meta 快照，回显旧值更诚实，toast 说明「暂存在内存中」足矣）；失败弹窗（页稿是右下角 toast）。
+
+**一手来源**：分支 `feat/ui-settings`；`app/flutter/lib/ui/settings/settings_page.dart`（重写：分区卡 + 行布局、_saveMeta 单点、失败 toast）、`app/flutter/lib/ui/app_shell.dart` 与 `app/flutter/lib/main.dart`（writeMeta 穿透）、`test/settings_save_test.dart`（1 项）、`test/golden/settings_page_golden_test.dart`、`test/golden/goldens/settings_page.light.png`。
