@@ -145,3 +145,25 @@
 **未采用的候选**：收集面板做成弹层 + 启动不打开（与页面稿的常驻卡不符）；草稿每键写 local_meta（IO 频繁且无跨进程需求）；判断仍在收集页内嵌渲染（路由 key 要换回 route-judge，页面会重建，与路由可达测试冲突）；普通模式保留即点即过卡（与 judge.md「并确认」不符）。
 
 **一手来源**：分支 `feat/ui-collect-judge`；`app/flutter/lib/ui/collect/`（collect_page.dart、inbox_row.dart、capture_draft.dart、judge_page.dart、judge_guide.dart）、`app/flutter/lib/ui/shared/controls.dart`（TopBarButton）、`app/flutter/lib/ui/shared/page_header.dart`（titleWidth / afterSubtitle）、`app/flutter/lib/ui/shell/shell_scope.dart`（onQuickCapture）、`app/flutter/lib/db/app_database.dart`（inboxSnapshot、watchTagsByItem ORDER BY）、`test/collect_test.dart`（9 项）、`test/judge_test.dart`（10 项）、`test/golden/collect_page_golden_test.dart`、`test/golden/judge_page_golden_test.dart`。
+
+## 2026-12-02 Windows UI 重构判断引导页：按 07-判断引导 重做样式，副标题与跳过随模式切换
+
+**问题**：判断引导 7 页（07-判断引导）是整页重画还是只换选项区；引导的副标题「第 N 问 · 共 M 问」在第一问时链长未知怎么取值；07-p06 完成摘要页与 judge.md「终点选择即提交过卡」冲突听谁的；设计稿各页没画撤回、不需要行动页没画返回，但 judge.md 要求两者都在；选项卡的蓝色高亮、引导模式的路由归属怎么落。
+
+**决策**：
+1. 引导模式整页换装：标题「判断 · 引导模式」（titleWidth 220），副标题 = 当前步骤的「第 N 问 · 共 M 问」（`GuideStep.stageLabel`，经 `onStageChanged` 从 GuideFlow 回传）；右侧按钮换成 撤回 / 退出引导（`judgeGuideExit`）/ 跳过（`judgeSkip` 从底部行移到顶栏，07 各页 1328,104）/ 关闭，普通模式的 顺序 / 引导开关 / 减压出口在引导下隐藏。卡内是 步骤点 + 面包屑 + 问题 + 选项卡，卡底固定行 = 返回上一级 +（执行 / 延迟页）完成说明与主按钮「完成」。普通模式布局不变。
+2. 副标题问数逐页对齐设计稿：第一问「共 2 问」（链长在第一问时未知，取最小链）、不需要行动 / 多步骤「第 2 问 · 共 2 问」、第三问「第 3 问 · 共 3 问」、执行 / 延迟「第 3 问 · 立即执行 / 延迟执行」。
+3. 07-p06 完成摘要页（已归类为行动 + 判断下一张）不落：它与 judge.md「终点的选择即提交过卡」和判据 10「选择即过卡，直接进下一张」冲突，按契约保持提交后自动进下一张；「判断下一张」按钮也去掉。
+4. 契约优先于页稿的两处：撤回（judgeUndo）保留在引导顶栏（judge.md 判据 14 要求引导内可撤回，07 各页未画）；不需要行动页保留返回上一级（judge.md「除第一问外可返回上一级」，p02 未画）。第一问的返回按钮照 p00 的 jg_dis 覆层落成置灰不可点。
+5. 步骤点按页稿：走过的绿实底、当前的蓝实底带序号、第一问补一个描边未来点；执行 / 延迟算第 4 站（p04/p05 四点）。选项卡的蓝色高亮卡（p00 需要行动 / p01 单步骤 / p05 不关联）落成 hover 态（accentSoft 底 + accentBorder 描边），静态保持白底描边，避免暗示默认选择；延迟页「不关联」按 p05 的 pt0 高亮落成默认选中态。
+6. 引导仍是判断页内的一种模式（judge.md guide-mode「判断的两种模式之一」，判据 9 要求退出再进默认普通），不开独立路由 judgeGuide；HANDOFF 的 PR6 表格里「路由 judgeGuide」按契约不改。
+7. 第二问问题文案按设计拆开：面包屑保留完整句「需要行动 → 需要多步骤完成吗？」，问题行用页稿的「它需要多个步骤吗？」（原实现的全句问题取消）。延迟页快捷日期第三项按 p05 用「下周一」（key `guideDelayNextMonday`）替换原「后天」。
+8. 引导卡保留标题 / 描述内联输入与标签行：judge.md guide-mode「每一步展示卡片（标题 / 描述随时可改）」，07 页稿未画描述与标签；留白按契约补。进度条沿用队列进度（与普通模式同一条 judge-progress），07 页稿的填充比例（25% / 50% / 62% / 75%）不对应任何可计算量。
+9. q2 多步骤落点、q1b 三分支、执行 / 延迟语义与 key 全部不变（guideQ1Action 等沿用），测试只改文案断言与第一问返回键的判据（从「不存在」改为「置灰不可点」）。
+
+**理由**：
+1. 07 页稿的头部 / 卡底与普通模式差异是整页级的：副标题文案、按钮组、卡底行都不同，只在选项区做条件渲染会让 judge_page 布满 if。
+2. 副标题取「逐页对齐」而不是动态链长：设计稿自己在 p00（共 2 问）与 p03（共 3 问）之间就不一致，动态计算无据可依。
+3. p06 与契约冲突时按既定规则走 judge.md：判据是验收标准，页稿是视觉参考。
+
+**一手来源**：分支 `feat/ui-judge-guide`；`app/flutter/lib/ui/collect/judge_guide.dart`（重写：步骤点 / 面包屑 / 大选项卡 / 行选项 / tile 卡 / 延迟页日期与项目区 / 卡底固定行）、`app/flutter/lib/ui/collect/judge_page.dart`（头部引导分支、卡底行普通模式限定）、`test/judge_guide_test.dart`（10 项）、`test/golden/judge_guide_golden_test.dart`、`test/golden/goldens/judge_guide.light.png`。
