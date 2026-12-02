@@ -62,3 +62,22 @@
 **未采用的候选**：组名前缀编码进子标签名（组重命名需批量改写）；tag 表加 projectID 反向链接列（同一语义多一处结构）；引入 local_notifier / windows 通知插件（无消费者）。
 
 **一手来源**：分支 `feat/p3-horizontal-support`；迁移测试 `app/flutter/test/app_database_test.dart`（v1 库文件迁移到 v2）。
+
+## 2026-12-02 Windows UI 重构：保留 shadcn_ui 做基础控件层，设计 token 从 drawio XML 单一来源生成
+
+**问题**：按 `design/pages/` 的 62 页设计稿重构 Windows 端 UI 时，基础控件层是继续用 shadcn_ui 换主题，还是退回 Material / 自绘；颜色、字号、圆角、几何常量从哪里来。
+
+**决策**：
+1. 保留 shadcn_ui（0.58.0）做基础控件层（按钮、输入框、对话框、开关、toast、popover），用设计 token 重写 `ShadThemeData` 浅深两套；侧栏、任务行、chip、分段控件、筛选行等设计稿特有的组件自绘。
+2. 设计 token 的唯一事实源是 `design/pages/*.drawio` 的未压缩 mxGraph XML：色板取 00-总览，字阶 / 圆角 / 开关 / 几何取 13-交互状态与各基础页坐标。token 落在 `app/flutter/lib/ui/tokens.dart`，`test/theme_test.dart` 逐项断言。
+3. 页面 XML 里的半像素字号（10.5 / 11.5 / 12.5 / 13.5）按封闭字阶归档：≤ 11.5 → 12，12.5 / 13.5 → 14。字重按 XML 的 fontStyle=1 落位：28 标题 / 18 分区 / 14 分组头 / 12 侧栏分区说明为 600，20 卡片标题为 500。
+4. 详情侧栏宽取 240：行动-已选中 页列表右缘 1182、详情文字起点 1272、右缘 1448，按 32 内边距反推；13-交互状态 写的 192 与页面稿不符，以页面稿为准。
+
+**理由**：
+1. 现有 UI 11 个文件全部 import shadcn_ui，Shad 控件用法 200 余处（ShadTheme.of 39、ShadButton 各变体 80、ShadInput 9、ShadDialog 4、ShadSwitch 3、ShadCard 10），安卓壳层原型 `ui/prototype/android_shell_prototype.dart` 同样基于 shadcn。换主题只改 `theme.dart` + 新增 `tokens.dart`；退回 Material 要重写全部页面与原型。
+2. 审查报告 `design/UI设计审查报告.md` 基于旧版 52 页，之后已有 12 个 fix(design) 提交落地；以 XML 为准可以避免把过期结论写进代码。
+3. 用测试锁 token 值，后续任何 PR 改色改字号都必须同时改断言，偏离设计稿会被 CI 拦下。
+
+**未采用的候选**：退回 Material + 自绘（重写量大，且设计稿的侧栏 / 任务行本就要自绘，基础控件层得不到收益）；照审查报告写 token（报告口径过期，且其中字阶建议与 13-交互状态 的 5 档封闭字阶不一致）；照页面半像素字号原样写（Flutter 落到 11.5 / 12.5 会与 Windows 12px 最小可读值冲突，且违反封闭字阶）。
+
+**一手来源**：分支 `feat/ui-tokens`；`app/flutter/lib/ui/tokens.dart`、`app/flutter/lib/ui/theme.dart`、`app/flutter/test/theme_test.dart`（17 项断言）；解析脚本与元素表在本地 `.audit/ui-refactor/`（parse-drawio.ps1、elements.tsv 6169 个元素、tokens.tsv）。
