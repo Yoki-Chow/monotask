@@ -33,59 +33,59 @@ drawio 页是画图时的坐标，不再单独改。现有偏离在 DECISIONS.md
 
 | 名称 | 值 | 用途 |
 |---|---|---|
-| background / card / popover | #FFFFFF | 内容区、卡片、浮层底 |
-| foreground | #1C1C1E | 正文 |
-| primary | #2B63D9 | 主按钮底、选中态文字、链接、焦点环 |
-| primaryForeground | #FFFFFF | 主按钮文字 |
-| secondary / muted | #F2F2F6 | 次级按钮底、chip 底 |
-| secondaryForeground | #1C1C1E | 次级按钮文字 |
-| mutedForeground | #6B6F76 | 说明文字、占位符、图标 |
-| accent / accentSoft | #EAF1FF | 选中项底 |
-| accentForeground | #2B63D9 | 选中项文字 |
-| accentBorder | #C7D8FF | 选中 tab 边框 |
-| destructive | #D93036 | 危险按钮底 |
-| destructiveForeground | #FFFFFF | 危险按钮文字 |
-| dangerSoft | #FDECEC | 「即将清除」chip 底 |
-| dangerText | #B3261E | 「N 天后清除」红字 |
-| success / successSoft | #22803C / #E7F6F4 | 成功图标、「今天全部完成」横幅 |
-| warning | #9A6D00 | 「已等 3 天」 |
-| someday / somedaySoft | #7A5AF8 / #F1EDFE | 未来可能会分区 |
-| reference | #0F8A7D | 参考资料分区 |
-| border | #E9EAEE | 边框、分隔线 |
-| borderStrong | #D9DAE0 | 需要比普通边框深一档的描边 |
-| input | #E3E3E9 | 输入框边框 |
-| divider | #F2F2F6 | 列表行分隔线 |
-| surfaceLow | #F7F7F9 | 标题栏、侧栏底 |
-| surfaceHigh | #F2F2F6 | 输入框底、悬停底 |
-| textFaint | #8A8D96 | 时间戳、分区说明、计数 |
-| selection | #332B63D9 | 文本选区 |
-| brandNavy / brandCream / brandOrange | #1A3446 / #EFECE1 / #B64B29 | 仅图标和启动画面 |
+| background / card / popover | <img src="data:image/svg+xml,%3Csvg xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width%3D'14' height%3D'14'%3E%3Crect width%3D'14' height%3D'14' rx%3D'3' fill%3D'%23FFFFFF' stroke%3D'%23D9DAE0' stroke-width%3D'1'%2F%3E%3C%2Fsvg%3E" width="14" height="14"> #FFFFFF | 内容区、卡片、浮层底 |
+| foreground | <img src="data:image/svg+xml,%3Csvg xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width%3D'14' height%3D'14'%3E%3Crect width%3D'14' height%3D'14' rx%3D'3' fill%3D'%231C1C1E' stroke%3D'%23D9DAE0' stroke-width%3D'1'%2F%3E%3C%2Fsvg%3E" width="14" height="14"> #1C1C1E | 正文 |
+| primary | <img src="data:image/svg+xml,%3Csvg xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width%3D'14' height%3D'14'%3E%3Crect width%3D'14' height%3D'14' rx%3D'3' fill%3D'%232B63D9' stroke%3D'%23D9DAE0' stroke-width%3D'1'%2F%3E%3C%2Fsvg%3E" width="14" height="14"> #2B63D9 | 主按钮底、选中态文字、链接、焦点环 |
+| primaryForeground | <img src="data:image/svg+xml,%3Csvg xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width%3D'14' height%3D'14'%3E%3Crect width%3D'14' height%3D'14' rx%3D'3' fill%3D'%23FFFFFF' stroke%3D'%23D9DAE0' stroke-width%3D'1'%2F%3E%3C%2Fsvg%3E" width="14" height="14"> #FFFFFF | 主按钮文字 |
+| secondary / muted | <img src="data:image/svg+xml,%3Csvg xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width%3D'14' height%3D'14'%3E%3Crect width%3D'14' height%3D'14' rx%3D'3' fill%3D'%23F2F2F6' stroke%3D'%23D9DAE0' stroke-width%3D'1'%2F%3E%3C%2Fsvg%3E" width="14" height="14"> #F2F2F6 | 次级按钮底、chip 底 |
+| secondaryForeground | <img src="data:image/svg+xml,%3Csvg xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width%3D'14' height%3D'14'%3E%3Crect width%3D'14' height%3D'14' rx%3D'3' fill%3D'%231C1C1E' stroke%3D'%23D9DAE0' stroke-width%3D'1'%2F%3E%3C%2Fsvg%3E" width="14" height="14"> #1C1C1E | 次级按钮文字 |
+| mutedForeground | <img src="data:image/svg+xml,%3Csvg xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width%3D'14' height%3D'14'%3E%3Crect width%3D'14' height%3D'14' rx%3D'3' fill%3D'%236B6F76' stroke%3D'%23D9DAE0' stroke-width%3D'1'%2F%3E%3C%2Fsvg%3E" width="14" height="14"> #6B6F76 | 说明文字、占位符、图标 |
+| accent / accentSoft | <img src="data:image/svg+xml,%3Csvg xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width%3D'14' height%3D'14'%3E%3Crect width%3D'14' height%3D'14' rx%3D'3' fill%3D'%23EAF1FF' stroke%3D'%23D9DAE0' stroke-width%3D'1'%2F%3E%3C%2Fsvg%3E" width="14" height="14"> #EAF1FF | 选中项底 |
+| accentForeground | <img src="data:image/svg+xml,%3Csvg xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width%3D'14' height%3D'14'%3E%3Crect width%3D'14' height%3D'14' rx%3D'3' fill%3D'%232B63D9' stroke%3D'%23D9DAE0' stroke-width%3D'1'%2F%3E%3C%2Fsvg%3E" width="14" height="14"> #2B63D9 | 选中项文字 |
+| accentBorder | <img src="data:image/svg+xml,%3Csvg xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width%3D'14' height%3D'14'%3E%3Crect width%3D'14' height%3D'14' rx%3D'3' fill%3D'%23C7D8FF' stroke%3D'%23D9DAE0' stroke-width%3D'1'%2F%3E%3C%2Fsvg%3E" width="14" height="14"> #C7D8FF | 选中 tab 边框 |
+| destructive | <img src="data:image/svg+xml,%3Csvg xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width%3D'14' height%3D'14'%3E%3Crect width%3D'14' height%3D'14' rx%3D'3' fill%3D'%23D93036' stroke%3D'%23D9DAE0' stroke-width%3D'1'%2F%3E%3C%2Fsvg%3E" width="14" height="14"> #D93036 | 危险按钮底 |
+| destructiveForeground | <img src="data:image/svg+xml,%3Csvg xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width%3D'14' height%3D'14'%3E%3Crect width%3D'14' height%3D'14' rx%3D'3' fill%3D'%23FFFFFF' stroke%3D'%23D9DAE0' stroke-width%3D'1'%2F%3E%3C%2Fsvg%3E" width="14" height="14"> #FFFFFF | 危险按钮文字 |
+| dangerSoft | <img src="data:image/svg+xml,%3Csvg xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width%3D'14' height%3D'14'%3E%3Crect width%3D'14' height%3D'14' rx%3D'3' fill%3D'%23FDECEC' stroke%3D'%23D9DAE0' stroke-width%3D'1'%2F%3E%3C%2Fsvg%3E" width="14" height="14"> #FDECEC | 「即将清除」chip 底 |
+| dangerText | <img src="data:image/svg+xml,%3Csvg xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width%3D'14' height%3D'14'%3E%3Crect width%3D'14' height%3D'14' rx%3D'3' fill%3D'%23B3261E' stroke%3D'%23D9DAE0' stroke-width%3D'1'%2F%3E%3C%2Fsvg%3E" width="14" height="14"> #B3261E | 「N 天后清除」红字 |
+| success / successSoft | <img src="data:image/svg+xml,%3Csvg xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width%3D'14' height%3D'14'%3E%3Crect width%3D'14' height%3D'14' rx%3D'3' fill%3D'%2322803C' stroke%3D'%23D9DAE0' stroke-width%3D'1'%2F%3E%3C%2Fsvg%3E" width="14" height="14"> #22803C / <img src="data:image/svg+xml,%3Csvg xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width%3D'14' height%3D'14'%3E%3Crect width%3D'14' height%3D'14' rx%3D'3' fill%3D'%23E7F6F4' stroke%3D'%23D9DAE0' stroke-width%3D'1'%2F%3E%3C%2Fsvg%3E" width="14" height="14"> #E7F6F4 | 成功图标、「今天全部完成」横幅 |
+| warning | <img src="data:image/svg+xml,%3Csvg xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width%3D'14' height%3D'14'%3E%3Crect width%3D'14' height%3D'14' rx%3D'3' fill%3D'%239A6D00' stroke%3D'%23D9DAE0' stroke-width%3D'1'%2F%3E%3C%2Fsvg%3E" width="14" height="14"> #9A6D00 | 「已等 3 天」 |
+| someday / somedaySoft | <img src="data:image/svg+xml,%3Csvg xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width%3D'14' height%3D'14'%3E%3Crect width%3D'14' height%3D'14' rx%3D'3' fill%3D'%237A5AF8' stroke%3D'%23D9DAE0' stroke-width%3D'1'%2F%3E%3C%2Fsvg%3E" width="14" height="14"> #7A5AF8 / <img src="data:image/svg+xml,%3Csvg xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width%3D'14' height%3D'14'%3E%3Crect width%3D'14' height%3D'14' rx%3D'3' fill%3D'%23F1EDFE' stroke%3D'%23D9DAE0' stroke-width%3D'1'%2F%3E%3C%2Fsvg%3E" width="14" height="14"> #F1EDFE | 未来可能会分区 |
+| reference | <img src="data:image/svg+xml,%3Csvg xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width%3D'14' height%3D'14'%3E%3Crect width%3D'14' height%3D'14' rx%3D'3' fill%3D'%230F8A7D' stroke%3D'%23D9DAE0' stroke-width%3D'1'%2F%3E%3C%2Fsvg%3E" width="14" height="14"> #0F8A7D | 参考资料分区 |
+| border | <img src="data:image/svg+xml,%3Csvg xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width%3D'14' height%3D'14'%3E%3Crect width%3D'14' height%3D'14' rx%3D'3' fill%3D'%23E9EAEE' stroke%3D'%23D9DAE0' stroke-width%3D'1'%2F%3E%3C%2Fsvg%3E" width="14" height="14"> #E9EAEE | 边框、分隔线 |
+| borderStrong | <img src="data:image/svg+xml,%3Csvg xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width%3D'14' height%3D'14'%3E%3Crect width%3D'14' height%3D'14' rx%3D'3' fill%3D'%23D9DAE0' stroke%3D'%23D9DAE0' stroke-width%3D'1'%2F%3E%3C%2Fsvg%3E" width="14" height="14"> #D9DAE0 | 需要比普通边框深一档的描边 |
+| input | <img src="data:image/svg+xml,%3Csvg xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width%3D'14' height%3D'14'%3E%3Crect width%3D'14' height%3D'14' rx%3D'3' fill%3D'%23E3E3E9' stroke%3D'%23D9DAE0' stroke-width%3D'1'%2F%3E%3C%2Fsvg%3E" width="14" height="14"> #E3E3E9 | 输入框边框 |
+| divider | <img src="data:image/svg+xml,%3Csvg xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width%3D'14' height%3D'14'%3E%3Crect width%3D'14' height%3D'14' rx%3D'3' fill%3D'%23F2F2F6' stroke%3D'%23D9DAE0' stroke-width%3D'1'%2F%3E%3C%2Fsvg%3E" width="14" height="14"> #F2F2F6 | 列表行分隔线 |
+| surfaceLow | <img src="data:image/svg+xml,%3Csvg xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width%3D'14' height%3D'14'%3E%3Crect width%3D'14' height%3D'14' rx%3D'3' fill%3D'%23F7F7F9' stroke%3D'%23D9DAE0' stroke-width%3D'1'%2F%3E%3C%2Fsvg%3E" width="14" height="14"> #F7F7F9 | 标题栏、侧栏底 |
+| surfaceHigh | <img src="data:image/svg+xml,%3Csvg xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width%3D'14' height%3D'14'%3E%3Crect width%3D'14' height%3D'14' rx%3D'3' fill%3D'%23F2F2F6' stroke%3D'%23D9DAE0' stroke-width%3D'1'%2F%3E%3C%2Fsvg%3E" width="14" height="14"> #F2F2F6 | 输入框底、悬停底 |
+| textFaint | <img src="data:image/svg+xml,%3Csvg xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width%3D'14' height%3D'14'%3E%3Crect width%3D'14' height%3D'14' rx%3D'3' fill%3D'%238A8D96' stroke%3D'%23D9DAE0' stroke-width%3D'1'%2F%3E%3C%2Fsvg%3E" width="14" height="14"> #8A8D96 | 时间戳、分区说明、计数 |
+| selection | <img src="data:image/svg+xml,%3Csvg xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width%3D'14' height%3D'14'%3E%3Crect width%3D'14' height%3D'14' rx%3D'3' fill%3D'%232B63D9' fill-opacity%3D'0.2' stroke%3D'%23D9DAE0' stroke-width%3D'1'%2F%3E%3C%2Fsvg%3E" width="14" height="14"> #332B63D9 | 文本选区 |
+| brandNavy / brandCream / brandOrange | <img src="data:image/svg+xml,%3Csvg xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width%3D'14' height%3D'14'%3E%3Crect width%3D'14' height%3D'14' rx%3D'3' fill%3D'%231A3446' stroke%3D'%23D9DAE0' stroke-width%3D'1'%2F%3E%3C%2Fsvg%3E" width="14" height="14"> #1A3446 / <img src="data:image/svg+xml,%3Csvg xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width%3D'14' height%3D'14'%3E%3Crect width%3D'14' height%3D'14' rx%3D'3' fill%3D'%23EFECE1' stroke%3D'%23D9DAE0' stroke-width%3D'1'%2F%3E%3C%2Fsvg%3E" width="14" height="14"> #EFECE1 / <img src="data:image/svg+xml,%3Csvg xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width%3D'14' height%3D'14'%3E%3Crect width%3D'14' height%3D'14' rx%3D'3' fill%3D'%23B64B29' stroke%3D'%23D9DAE0' stroke-width%3D'1'%2F%3E%3C%2Fsvg%3E" width="14" height="14"> #B64B29 | 仅图标和启动画面 |
 
 ### 深色
 
 | 名称 | 值 |
 |---|---|
-| background | #232529 |
-| foreground | #E8E9EC |
-| card | #26282D |
-| secondary / muted / surfaceHigh / popover | #2A2D33 |
-| primary / ring / accentForeground | #4C8DFF |
-| primaryForeground | #FFFFFF |
-| accent / accentSoft | #1E2F4D |
-| destructive / dangerText | #E5646A |
-| border / input | #3A3D44 |
-| borderStrong | #45484F |
-| divider | #2E3136 |
-| surfaceLow | #1F2126 |
-| textFaint | #7C7F86 |
-| mutedForeground | #A6A9AF |
-| accentBorder | #2F4A7A |
-| dangerSoft | #3A2426 |
-| success / successSoft | #4CB782 / #1E3634 |
-| warning | #E0A63D |
-| someday / somedaySoft | #A58BFF / #2C2440 |
-| reference | #3DBDAF |
-| selection | #404C8DFF |
+| background | <img src="data:image/svg+xml,%3Csvg xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width%3D'14' height%3D'14'%3E%3Crect width%3D'14' height%3D'14' rx%3D'3' fill%3D'%23232529' stroke%3D'%23D9DAE0' stroke-width%3D'1'%2F%3E%3C%2Fsvg%3E" width="14" height="14"> #232529 |
+| foreground | <img src="data:image/svg+xml,%3Csvg xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width%3D'14' height%3D'14'%3E%3Crect width%3D'14' height%3D'14' rx%3D'3' fill%3D'%23E8E9EC' stroke%3D'%23D9DAE0' stroke-width%3D'1'%2F%3E%3C%2Fsvg%3E" width="14" height="14"> #E8E9EC |
+| card | <img src="data:image/svg+xml,%3Csvg xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width%3D'14' height%3D'14'%3E%3Crect width%3D'14' height%3D'14' rx%3D'3' fill%3D'%2326282D' stroke%3D'%23D9DAE0' stroke-width%3D'1'%2F%3E%3C%2Fsvg%3E" width="14" height="14"> #26282D |
+| secondary / muted / surfaceHigh / popover | <img src="data:image/svg+xml,%3Csvg xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width%3D'14' height%3D'14'%3E%3Crect width%3D'14' height%3D'14' rx%3D'3' fill%3D'%232A2D33' stroke%3D'%23D9DAE0' stroke-width%3D'1'%2F%3E%3C%2Fsvg%3E" width="14" height="14"> #2A2D33 |
+| primary / ring / accentForeground | <img src="data:image/svg+xml,%3Csvg xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width%3D'14' height%3D'14'%3E%3Crect width%3D'14' height%3D'14' rx%3D'3' fill%3D'%234C8DFF' stroke%3D'%23D9DAE0' stroke-width%3D'1'%2F%3E%3C%2Fsvg%3E" width="14" height="14"> #4C8DFF |
+| primaryForeground | <img src="data:image/svg+xml,%3Csvg xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width%3D'14' height%3D'14'%3E%3Crect width%3D'14' height%3D'14' rx%3D'3' fill%3D'%23FFFFFF' stroke%3D'%23D9DAE0' stroke-width%3D'1'%2F%3E%3C%2Fsvg%3E" width="14" height="14"> #FFFFFF |
+| accent / accentSoft | <img src="data:image/svg+xml,%3Csvg xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width%3D'14' height%3D'14'%3E%3Crect width%3D'14' height%3D'14' rx%3D'3' fill%3D'%231E2F4D' stroke%3D'%23D9DAE0' stroke-width%3D'1'%2F%3E%3C%2Fsvg%3E" width="14" height="14"> #1E2F4D |
+| destructive / dangerText | <img src="data:image/svg+xml,%3Csvg xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width%3D'14' height%3D'14'%3E%3Crect width%3D'14' height%3D'14' rx%3D'3' fill%3D'%23E5646A' stroke%3D'%23D9DAE0' stroke-width%3D'1'%2F%3E%3C%2Fsvg%3E" width="14" height="14"> #E5646A |
+| border / input | <img src="data:image/svg+xml,%3Csvg xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width%3D'14' height%3D'14'%3E%3Crect width%3D'14' height%3D'14' rx%3D'3' fill%3D'%233A3D44' stroke%3D'%23D9DAE0' stroke-width%3D'1'%2F%3E%3C%2Fsvg%3E" width="14" height="14"> #3A3D44 |
+| borderStrong | <img src="data:image/svg+xml,%3Csvg xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width%3D'14' height%3D'14'%3E%3Crect width%3D'14' height%3D'14' rx%3D'3' fill%3D'%2345484F' stroke%3D'%23D9DAE0' stroke-width%3D'1'%2F%3E%3C%2Fsvg%3E" width="14" height="14"> #45484F |
+| divider | <img src="data:image/svg+xml,%3Csvg xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width%3D'14' height%3D'14'%3E%3Crect width%3D'14' height%3D'14' rx%3D'3' fill%3D'%232E3136' stroke%3D'%23D9DAE0' stroke-width%3D'1'%2F%3E%3C%2Fsvg%3E" width="14" height="14"> #2E3136 |
+| surfaceLow | <img src="data:image/svg+xml,%3Csvg xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width%3D'14' height%3D'14'%3E%3Crect width%3D'14' height%3D'14' rx%3D'3' fill%3D'%231F2126' stroke%3D'%23D9DAE0' stroke-width%3D'1'%2F%3E%3C%2Fsvg%3E" width="14" height="14"> #1F2126 |
+| textFaint | <img src="data:image/svg+xml,%3Csvg xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width%3D'14' height%3D'14'%3E%3Crect width%3D'14' height%3D'14' rx%3D'3' fill%3D'%237C7F86' stroke%3D'%23D9DAE0' stroke-width%3D'1'%2F%3E%3C%2Fsvg%3E" width="14" height="14"> #7C7F86 |
+| mutedForeground | <img src="data:image/svg+xml,%3Csvg xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width%3D'14' height%3D'14'%3E%3Crect width%3D'14' height%3D'14' rx%3D'3' fill%3D'%23A6A9AF' stroke%3D'%23D9DAE0' stroke-width%3D'1'%2F%3E%3C%2Fsvg%3E" width="14" height="14"> #A6A9AF |
+| accentBorder | <img src="data:image/svg+xml,%3Csvg xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width%3D'14' height%3D'14'%3E%3Crect width%3D'14' height%3D'14' rx%3D'3' fill%3D'%232F4A7A' stroke%3D'%23D9DAE0' stroke-width%3D'1'%2F%3E%3C%2Fsvg%3E" width="14" height="14"> #2F4A7A |
+| dangerSoft | <img src="data:image/svg+xml,%3Csvg xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width%3D'14' height%3D'14'%3E%3Crect width%3D'14' height%3D'14' rx%3D'3' fill%3D'%233A2426' stroke%3D'%23D9DAE0' stroke-width%3D'1'%2F%3E%3C%2Fsvg%3E" width="14" height="14"> #3A2426 |
+| success / successSoft | <img src="data:image/svg+xml,%3Csvg xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width%3D'14' height%3D'14'%3E%3Crect width%3D'14' height%3D'14' rx%3D'3' fill%3D'%234CB782' stroke%3D'%23D9DAE0' stroke-width%3D'1'%2F%3E%3C%2Fsvg%3E" width="14" height="14"> #4CB782 / <img src="data:image/svg+xml,%3Csvg xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width%3D'14' height%3D'14'%3E%3Crect width%3D'14' height%3D'14' rx%3D'3' fill%3D'%231E3634' stroke%3D'%23D9DAE0' stroke-width%3D'1'%2F%3E%3C%2Fsvg%3E" width="14" height="14"> #1E3634 |
+| warning | <img src="data:image/svg+xml,%3Csvg xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width%3D'14' height%3D'14'%3E%3Crect width%3D'14' height%3D'14' rx%3D'3' fill%3D'%23E0A63D' stroke%3D'%23D9DAE0' stroke-width%3D'1'%2F%3E%3C%2Fsvg%3E" width="14" height="14"> #E0A63D |
+| someday / somedaySoft | <img src="data:image/svg+xml,%3Csvg xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width%3D'14' height%3D'14'%3E%3Crect width%3D'14' height%3D'14' rx%3D'3' fill%3D'%23A58BFF' stroke%3D'%23D9DAE0' stroke-width%3D'1'%2F%3E%3C%2Fsvg%3E" width="14" height="14"> #A58BFF / <img src="data:image/svg+xml,%3Csvg xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width%3D'14' height%3D'14'%3E%3Crect width%3D'14' height%3D'14' rx%3D'3' fill%3D'%232C2440' stroke%3D'%23D9DAE0' stroke-width%3D'1'%2F%3E%3C%2Fsvg%3E" width="14" height="14"> #2C2440 |
+| reference | <img src="data:image/svg+xml,%3Csvg xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width%3D'14' height%3D'14'%3E%3Crect width%3D'14' height%3D'14' rx%3D'3' fill%3D'%233DBDAF' stroke%3D'%23D9DAE0' stroke-width%3D'1'%2F%3E%3C%2Fsvg%3E" width="14" height="14"> #3DBDAF |
+| selection | <img src="data:image/svg+xml,%3Csvg xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width%3D'14' height%3D'14'%3E%3Crect width%3D'14' height%3D'14' rx%3D'3' fill%3D'%234C8DFF' fill-opacity%3D'0.25' stroke%3D'%23D9DAE0' stroke-width%3D'1'%2F%3E%3C%2Fsvg%3E" width="14" height="14"> #404C8DFF |
 
 ### 对比度（WCAG 2.x，按公式计算）
 
