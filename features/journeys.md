@@ -4,11 +4,13 @@
 
 ## 旅程
 
-- **GTD 主环**（[收集](collect.md) → [判断](judge.md) → [行动](actions.md) / [项目](projects.md) / [沉淀](boxes.md) → [归档](archive.md)）：收集一条杂念 → 判断逐张过卡五选归类 → 各目标盒子各多一条 → 完成后按归档方式设置进归档或停留已完成 → 归档内可检索、可原路恢复。全程 kind / status 迁移符合 [contracts/schema.md](../contracts/schema.md)。
+- **GTD 主环**（[收集](collect.md) → [判断](judge.md) → [行动](actions.md) / [项目](projects.md) / [沉淀](boxes.md) → [归档](archive.md)）：收集一条杂念 → 判断逐张过卡五选归类 → 各目标盒子各多一条 → 完成后按归档方式设置进归档或停留已完成（显示已完成开关关时完成态保持 3 秒可撤销，渐隐开始时提交；开关开时立即写库）→ 归档内可检索、可原路恢复。全程 kind / status 迁移符合 [contracts/schema.md](../contracts/schema.md)。
 
-- **循环行动的一生**（[行动](actions.md) → [归档](archive.md)，[设置](settings.md) 的例外）：编辑详情页设循环天数（scheduledAt 必填，循环锚定日程）→ 到期完成 → 旧实例完成即归档（唯一不受归档方式设置影响的例外，直达 archived）→ 新实例派生（新 UUID，复制 title / note / tagIds / parentID / estimatedMinutes / recurrenceDays，scheduledAt = 完成时刻 + N 天）→ 到期未完成静默顺延，完成时才派生。
+- **循环行动的一生**（[行动](actions.md) → [归档](archive.md)，[设置](settings.md) 的例外）：编辑详情页设循环天数（scheduledAt 必填，循环锚定日程）→ 到期完成，开关关时保持 3 秒可撤销、渐隐开始时提交 → 提交在同一个事务里完成「旧实例置 archived」与「派生新实例」（唯一不受归档方式设置影响的例外，直达 archived；新 UUID，复制 title / note / tagIds / parentID / estimatedMinutes / recurrenceDays，scheduledAt = 完成时刻 + N 天，spawnedFromID 指向旧实例）→ 到期未完成静默顺延，提交时才派生 → 提交后链上最新完成的实例仍可撤销：撤销 = 该实例回 active，后继实例软删进回收站；更早的实例不可撤销。
 
-- **删除到清除**（[判断](judge.md) / 编辑详情页 → [沉淀](boxes.md) → [数据与同步](data-sync.md)）：两条全局唯一删除路径（判断归类选「垃圾箱」、编辑详情页删除操作）进回收站 → 到达用户自选的自动清除周期（7 / 30 / 90 天 / 永不）→ purge 门控确认所有配对设备已接收该记录变更（hlc ≤ 各设备 lastSyncHLC）才物理清除；未确认的保留或转 tombstone。
+- **删除到清除**（[判断](judge.md) / 编辑详情页 → [沉淀](boxes.md) → [数据与同步](data-sync.md)）：删除进回收站共三条来源（判断归类选「垃圾箱」、编辑详情页删除操作、循环撤销回滚后继实例的系统回滚路径）→ 到达用户自选的自动清除周期（7 / 30 / 90 天 / 永不）→ purge 门控确认所有配对设备已接收该记录变更（hlc ≤ 各设备 lastSyncHLC）才物理清除；未确认的保留或转 tombstone。
+
+- **批量完成与整批撤销**（[行动](actions.md)）：多选标记完成，各行各自保持完成态 3 秒、各自可经完成圈撤销 → 渐隐开始时逐条提交 → 多选面板出现「上一次：已完成 N 项 · 撤销」，整批撤销对未提交行直接丢弃、对已提交行逐条反向迁移（循环行按链路规则，不可撤销条目跳过并点名）→ 退出多选或关闭应用后撤销入口消失。
 
 - **标签的传播**（[标签](tags.md) → [行动](actions.md) / [项目](projects.md) / [判断](judge.md) → [数据与同步](data-sync.md)）：判断卡片或编辑页打标签（可多选叠加）→ 按标签 / 按组筛选（组 = 挂组条目 ∪ 挂子标签条目）→ 重命名随全部挂载条目生效 → 删除为 tombstone、随同步在配对设备同样消失 → 导出为全路径记法 frontmatter。
 
@@ -18,7 +20,7 @@
 
 ## 全局不变量
 
-- 删除路径全局只有两条；回收站入口全局唯一（沉淀页）。
+- 删除进回收站的来源全局三条（两条用户路径 + 一条系统回滚路径）；回收站入口全局唯一（沉淀页）。
 - 盒子、日程都是视图投影，不是独立容器 / 实体。
 - 搜索范围含归档、不含垃圾箱。
 - 循环旧实例完成即归档是归档方式设置的唯一例外。

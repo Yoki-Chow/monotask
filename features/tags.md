@@ -6,7 +6,7 @@
 
 - 打标签（tagging）：行动与项目可打标签、可多选叠加；判断卡片内也可直接打。
 - 两级分组（two-level-groups）：组也是标签（isGroup = true），记法 `#标签组/标签`，不做第三级。
-- 筛选（filtering）：按标签 / 按组筛选，组 = 挂组条目 ∪ 挂该组任一子标签条目。
+- 筛选（filtering）：按标签 / 按组筛选，组 = 挂组条目 ∪ 挂该组任一子标签条目；筛选入口与行为见 [filters.md](filters.md)。
 - 标签管理（tag-management）：设置内查看标签列表（含两级分组维护）、重命名、删除（tombstone）。
 - 导出携带标签（export-tags）：写入 Markdown frontmatter，全路径记法。
 
