@@ -29,8 +29,8 @@
 - [判断](judge.md)：收件箱逐张过卡，五选归类。
 - [行动](actions.md)：原子行动列表 + 日程视图 + 周期循环。
 - [项目](projects.md)：行动的容器（PARA）。
-- [沉淀](boxes.md)：不活跃事务容器 + 回顾入口 + 全局唯一回收站。
-- [归档](archive.md)：已完成事项的储存与检索。
+- [沉淀](boxes.md)：不活跃条目容器 + 回顾入口 + 全局唯一回收站。
+- [归档](archive.md)：已完成条目的储存与检索。
 - [回顾](review.md)：定期翻阅各盒子内容。
 
 ### 横向支撑
@@ -46,7 +46,7 @@
 
 ### 跨模块
 
-- [跨模块旅程](journeys.md)：GTD 主环、循环行动、删除到清除、标签传播、回炉与恢复、离线全程。
+- [跨模块旅程](journeys.md)：GTD 主环、循环行动、删除到清除、标签传播、恢复到收集与原路恢复、离线全程。
 
 ## 入口契约
 
@@ -60,14 +60,16 @@
 
 ## 共享概念
 
-多个模块共用以下概念，定义在 [contracts/schema.md](../contracts/schema.md)，模块文档直接使用，不再重述：
+多个模块共用以下概念，定义在 [contracts/schema.md](../contracts/schema.md)，模块文档直接使用，不再重述。用词的全局约定与出处见 [glossary.md](glossary.md)。
 
-- **kind 六值**：inbox / project / action / someday / waiting / reference，即事务的归属类别
-- **status 五值**：inbox / active / completed / archived / trashed，即事务的生命周期状态
+- **kind 六值**：inbox / project / action / someday / waiting / reference，即条目的归属类别
+- **status 五值**：inbox / active / completed / archived / trashed，即条目的生命周期状态
 - **盒子**：同一实体在不同 kind × status 组合下的视图投影，不是独立容器
 - **日程**：kind = action 且 scheduledAt 非空的投影视图，不是独立实体
-- **等待**：kind = waiting，交由他人办理、等结果检验的事务
+- **等待**：kind = waiting，交由他人办理、等结果检验的条目
 - **迁移**：kind/status/挂载关系的单点状态变更（收集 → 判断 → 盒子 → 完成 → 归档的每次流转）
+- **已结清**：status ∈ {completed, archived}，对活跃列表而言已结束。文档里「已完成」只指 status = completed；开关名「显示已完成」与「已完成」组是 UI 用语，覆盖的是已结清条目
+- **今天**：设备本地日历日，不是滚动 24 小时
 
 ## Gotchas
 

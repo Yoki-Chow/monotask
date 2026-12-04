@@ -4,7 +4,7 @@
 
 ## Sub-features
 
-- 本地化存储（local-store）：各端本地 SQLite（iOS = GRDB，Flutter = drift），统一事务模型。
+- 本地化存储（local-store）：各端本地 SQLite（iOS = GRDB，Flutter = drift），统一条目模型。
 - iCloud 同步（icloud-sync）：苹果生态内，文件层同步 + per-device journal，用户开关启停。
 - 跨生态局域网点对点同步（lan-sync）：iOS ↔ Windows / Android，HLC + 行级 LWW 无冲突同步。
 - Markdown / YAML 导出格式（markdown-export）：frontmatter 存状态、截止日、关联项目、全路径标签。
@@ -16,7 +16,7 @@
 
 ## 行为语义
 
-**存储**：各端本地 SQLite（iOS = GRDB，Flutter = drift）。统一事务模型见 [contracts/schema.md](../contracts/schema.md)。
+**存储**：各端本地 SQLite（iOS = GRDB，Flutter = drift）。统一条目模型见 [contracts/schema.md](../contracts/schema.md)。
 
 **三条通道**：
 
@@ -26,7 +26,7 @@
 | 局域网点对点 | iOS ↔ Windows / Android | HLC + 行级 LWW 无冲突同步；协议细节见契约文档 sync-protocol.md（待建） |
 | （无第三通道） | Windows / Android 数据仅经局域网通道获得 | 首次配对全量拉取 |
 
-**同步原则**：离线优先；幂等（重复同步不产生重复数据）；记录级合并（单位是一条事务 JSON，不是数据库文件）；留痕可回溯（本端被覆盖前存快照、全程写同步日志，绝不静默丢数据）。
+**同步原则**：离线优先；幂等（重复同步不产生重复数据）；记录级合并（单位是一条条目 JSON，不是数据库文件）；留痕可回溯（本端被覆盖前存快照、全程写同步日志，绝不静默丢数据）。
 
 **冲突解决**：每实体一个 hlc 字段为唯一排序键，字典序比较，整条覆盖（LWW），不做字段级合并。增量交换按配对设备维护游标（lastSyncHLC）。
 

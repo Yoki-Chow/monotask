@@ -1,12 +1,12 @@
-# 数据契约：统一事务模型
+# 数据契约：统一条目模型
 
 多端共享的数据模型。iOS（GRDB）与 Flutter（drift）各自实现，本文是共同权威。同步协议细节（报文、握手、HLC 推演）另立契约文档承载（sync-protocol.md，待建），本文不复制。
 
 ## 核心设计
 
-一种记录类型覆盖所有盒子。全 App 唯一业务实体是 task_item，五个盒子、日程、归档、垃圾箱全部是它的不同投影。
+一种记录类型覆盖所有盒子。全 App 唯一业务实体是 task_item，五个盒子、日程、归档、垃圾箱全部是它的不同投影。本文把一条 task_item 称为条目；「事务」只指数据库事务（用词约定见 [features/glossary.md](../features/glossary.md)）。
 
-## kind：事务归属（六值）
+## kind：条目归属（六值）
 
 | 值 | 含义 |
 |---|---|
@@ -43,8 +43,8 @@
 | status | TEXT | 五值枚举 |
 | scheduledAt | INTEGER nullable | 日程时间；周期循环行动设为循环时必填 |
 | estimatedMinutes | INTEGER nullable | 预估完成时间（项目用） |
-| recurrenceDays | INTEGER nullable | 周期循环天数；完成时按此派生新实例 |
-| spawnedFromID | TEXT nullable | 循环派生实例指向来源实例的 id；其余条目为空 |
+| recurrenceDays | INTEGER nullable | 周期循环天数；完成时按此物化后继实例 |
+| spawnedFromID | TEXT nullable | 循环物化的后继实例指向来源实例的 id（前驱指针）；其余条目为空 |
 | trashedAt | INTEGER nullable | 进垃圾箱时间，保留期计算依据 |
 | ekEventIdentifier | TEXT nullable | 系统日历事件回写标识，双端保留 |
 | hlc | TEXT | 混合逻辑时钟，冲突合并唯一依据（LWW）与增量游标依据 |
@@ -68,12 +68,12 @@
 |---|---|
 | 判断归类 | inbox → action（可携日程）/ project 子行动（可携日程）/ waiting / someday / reference / 新建项目（卡片本身转 project，标题即项目名）/ trashed（单条落库，确认即写） |
 | 归类并完成 | inbox → action + completed 同事务一次过卡（引导「立即执行→完成」专用；可挂 parentID 为项目已完成子行动） |
-| 撤回上一张 | 已归类的单条显式反向迁移；completed 直达 inbox（不经过活跃行动） |
-| toInbox 回炉 | 活跃 / 已完成条目回 inbox：清 scheduledAt、脱离 parentID（项目同规则，子行动一并脱离） |
+| 撤销上一张 | 已归类的单条显式反向迁移；completed 直达 inbox（不经过活跃行动） |
+| 恢复到收集（toInbox） | 活跃 / 已完成条目回 inbox：清 scheduledAt、脱离 parentID（项目同规则，子行动一并脱离） |
 | 补挂项目 | 活跃非项目条目改 parentID 为存活项目 / 清空；kind / status 不动（actions.md attach-project，批量面板「移动到项目」同入口） |
-| 完成 | active → completed；周期循环提交时旧实例直达 archived，同事务派生新实例（spawnedFromID 指向旧实例） |
+| 完成 | active → completed；周期循环提交时旧实例直达 archived，同事务物化后继实例（spawnedFromID 指向旧实例） |
 | 完成撤销 | completed / archived → active（显示已完成开关开时的反向迁移；自动归档下 archived → active 复用恢复迁移，手动归档下 completed → active 走本迁移）；kind / parentID / scheduledAt / 标签不变 |
-| 循环延迟提交 | 渐隐开始时同事务完成「旧实例置 archived」与「派生新实例」，新实例 spawnedFromID 记录来源实例 id |
+| 循环延迟提交 | 渐隐开始时同事务完成「旧实例置 archived」与「物化后继实例」，后继实例 spawnedFromID 记录来源实例 id |
 | 归档 | completed → archived（自动或手动） |
 | 恢复 | archived → 原盒子原挂载（原路恢复，不回收件箱） |
 | 删除 | status → trashed + trashedAt；来源：判断归类选「垃圾箱」、编辑详情页删除、循环撤销回滚后继实例（系统路径，不经用户确认）；物理删除仅发生在回收站到期 + purge 门控通过 |
