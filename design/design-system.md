@@ -219,7 +219,7 @@ shadcn `ShadButton`。高度：regular 32、sm 28、lg 36、icon 32。圆角 rad
 
 ### 复选框和完成圈
 
-命中区 32x32。多选方框可视 18。任务行首的完成圈可视 18，描边 borderStrong，悬停描边 primary，完成后底 primary、勾 white。
+命中区 32x32。多选方框可视 18。任务行首的完成圈可视 18，描边 borderStrong，悬停描边 primary，完成后底 success（绿色，见色板 success）、勾白。
 
 ### 进度条
 
@@ -227,7 +227,19 @@ shadcn `ShadButton`。高度：regular 32、sm 28、lg 36、icon 32。圆角 rad
 
 ### 任务行
 
-高 54 到 58。横向内边距 16。行首完成圈，标题 p，说明 caption 色 mutedForeground，行尾元信息 caption 色 mutedForeground，时间用 accentForeground。悬停底 surfaceLow。分隔线 divider。完成态字 textFaint 加删除线。
+高 54 到 58。横向内边距 16。行首完成圈，标题 p，说明 caption 色 mutedForeground，行尾元信息 caption 色 mutedForeground，时间用 accentForeground。悬停底 surfaceLow。分隔线 divider。完成态标题与说明 textFaint，不加删除线。
+
+### 多选面板
+
+118 宽卡片（batchPanelWidth），底 background、边框 border、圆角 radiusContainer。操作条目高 30，ghost 变体描边样式（见行动页现实现）。整批撤销条固定在面板底部：「上一次：已完成 N 项 · 撤销」，撤销可用时字 accentForeground，不可用时字 textFaint；只在多选状态内存在，新的批量操作提交后消失。
+
+### 动效
+
+| 名称 | 值 | 用途 |
+|---|---|---|
+| durationFast | 200ms | 完成条目渐隐离场；侧栏折叠宽度过渡、详情面板滑出的现有实现同为 200ms，改值时一并跟 |
+
+完成后延迟离场的 3 秒保持时长是业务参数，见 [features/actions.md](../features/actions.md) 的 complete-hold，不在本表。
 
 ### 侧栏
 

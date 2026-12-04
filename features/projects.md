@@ -6,7 +6,8 @@
 
 - 项目列表（project-list）：全部 kind = project 且 status 非 archived / trashed 的项目。
 - 项目详情（project-detail）：子行动管理，原子行动挂载（parentID 指向项目）。
-- 项目标签（project-tags）：项目可打标签、按标签筛选（GTD 情境）。
+- 项目标签（project-tags）：项目可打标签、按标签筛选（语义见 [tags.md](tags.md)，筛选行为见 [filters.md](filters.md)）。
+- 显示已完成（show-completed）：与行动页共用的开关，开关关时隐藏已完成子行动（见 [filters.md](filters.md)）。
 - 项目降级回收件箱（demote-to-inbox）：toInbox 回炉，kind / status 回 inbox、脱离原挂载。
 - 项目内新增子行动（add-child-action）：项目页发起创建行动并挂载到本项目。
 - 恢复到收集（restore-to-inbox）：项目作为活跃条目同样支持 toInbox 回炉。
@@ -21,7 +22,11 @@
 
 **新增子行动**：项目页发起创建行动并挂载到本项目（与行动编辑页的补挂互为入口）。
 
-**标签**：项目可打标签、按标签筛选（GTD 情境，见 [tags.md](tags.md)）。
+**标签**：项目可打标签、按标签筛选（GTD 情境，语义见 [tags.md](tags.md)，筛选行为见 [filters.md](filters.md)）。
+
+**显示已完成**：行动页与项目页共用一个开关（定义与默认值见 [filters.md](filters.md)）。开关关（默认）：子行动列表只显示未完成条目。开关开：已完成子行动显示在子行动列表。开关不影响子行动计数（done 只数 completed，total 含 archived）。
+
+**子行动完成**：与行动页同规则（见 [actions.md](actions.md) 的 complete-hold）：开关关时完成态保持 3 秒可撤销、渐隐开始时提交；开关开时立即写库、完成态常驻可撤销。
 
 **降级回收件箱**（toInbox 回炉）：项目退回未判断态，kind/status 回 inbox、脱离原挂载。入口 = 项目详情页或项目列表项操作。
 
@@ -34,6 +39,8 @@
 3. 从行动编辑页把该行动改挂另一项目，原项目详情不再列出。
 4. 项目降级回收件箱后：项目出现在收件箱，kind/status = inbox，原子行动的挂载脱离（parentID 置空）。
 5. 项目打标签 `#工作` 后，按该标签筛选项目列表能命中。
+6. 显示已完成开关关时，项目详情只列出未完成子行动；打开开关后已完成子行动出现在子行动列表。
+7. 开关关时完成一条子行动：子行动进入完成态保持 3 秒，3 秒内点完成圈撤销回未完成；不撤销则渐隐结束后离场（自动归档下进归档）。
 
 ## Gotchas
 
